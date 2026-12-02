@@ -1,0 +1,69 @@
+/* 책상 위 소품: 지갑보다 작고 채도를 낮춰 조연으로 둔다. 눌러서 기능으로 연결되는 버튼이다. */
+.light { position:absolute; inset:0; pointer-events:none; z-index:0; transition:background 1.2s; }
+.light .lt { position:absolute; inset:0; transition:opacity 1.2s, background 1.2s; }
+.light[data-t=morning] .lt { background:linear-gradient(115deg, rgba(255,236,190,.34), rgba(255,236,190,0) 46%); }
+.light[data-t=day] .lt { background:linear-gradient(100deg, rgba(255,250,235,.2), rgba(255,250,235,0) 40%); }
+.light[data-t=evening] .lt { background:linear-gradient(255deg, rgba(255,150,70,.3), rgba(255,150,70,0) 55%), rgba(80,30,10,.08); }
+.light[data-t=night] .lt { background:radial-gradient(60% 55% at 50% 45%, rgba(255,214,150,.16), rgba(10,14,40,.5)); }
+.deskprops { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.pp { position:absolute; pointer-events:auto; background:none; border:0; padding:0; cursor:pointer; font:inherit; color:inherit; filter:saturate(.8) drop-shadow(0 6px 5px rgba(40,20,5,.28)); transition:transform .25s cubic-bezier(.3,1.5,.5,1), filter .25s; }
+.pp:hover, .pp:focus-visible { transform:translateY(-5px) rotate(-1.5deg); filter:saturate(1) drop-shadow(0 12px 8px rgba(40,20,5,.3)); }
+.pp:focus-visible { outline:2px solid #FFE9A8; outline-offset:4px; border-radius:8px; }
+.pp svg { display:block; width:100%; height:auto; overflow:visible; }
+.pp .pg { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); font:700 15px var(--f-num); font-variant-numeric:lining-nums tabular-nums; color:#fff; text-shadow:0 1px 2px rgba(80,20,40,.6); }
+/* 위치(데스크톱) */
+.pp-coffee { right:15%; top:12%; width:78px; }
+.pp-cal { right:5%; top:15%; width:96px; }
+.pp-plant { right:4%; top:46%; width:92px; }
+.pp-pig { right:17%; top:58%; width:112px; }
+.pp-coins { right:30%; top:70%; width:62px; }
+.pp-spike { right:7%; top:72%; width:66px; }
+.pp-phone { left:30%; top:74%; width:78px; }
+/* 커피잔 */
+.pp-coffee .liq { transform:translateY(calc((1 - var(--lv, 0)) * 56px)); transition:transform 1.4s cubic-bezier(.2,.8,.2,1); }
+.pp-coffee .steam { opacity:0; }
+.pp-coffee.hot .steam { opacity:1; animation:steam 3.2s ease-in-out infinite; }
+@keyframes steam { 0%,100% { transform:translateY(0); opacity:.35; } 50% { transform:translateY(-4px); opacity:.8; } }
+/* 탁상 달력 */
+.pp-cal { aspect-ratio:1/1.08; background:#FBF8EE; border-radius:5px 5px 8px 8px; display:flex; flex-direction:column; align-items:center; padding:16px 6px 8px; font-family:var(--f-serif); color:#3A2E22; }
+.pp-cal .rings { position:absolute; top:-6px; left:14%; right:14%; height:12px; background:repeating-linear-gradient(90deg,#8A8A8A 0 5px,transparent 5px 14px); border-radius:6px; }
+.pp-cal .mo { font-size:13px; color:#B2432F; font-weight:700; }
+.pp-cal .dd { font:600 44px/1 var(--f-numL); font-variant-numeric:lining-nums tabular-nums; }
+.pp-cal .wd { font-size:12px; color:#6B6252; }
+.pp-cal .sp { margin-top:auto; font:600 13px var(--f-num); font-style:normal; color:#B2432F; }
+.pp-cal .sp.none { color:#7A7466; font-family:var(--f-body); font-size:11px; }
+/* 동전 더미 */
+.pp-coins .cn { transition:transform .6s ease-in, opacity .5s .1s; }
+.pp-coins .cn.gone { transform:translateY(-14px); opacity:0; }
+/* 돼지저금통 */
+.pp-pig svg { filter:none; }
+/* 스마트폰 */
+.pp-phone { aspect-ratio:9/17; background:#22262C; border-radius:11px; padding:5px; box-shadow:inset 0 0 0 1.5px #3E444D; }
+.pp-phone .scr { display:flex; flex-direction:column; gap:4px; height:100%; background:linear-gradient(#37506E,#1F2D44); border-radius:7px; padding:8px 4px 4px; color:#fff; overflow:hidden; }
+.pp-phone .clk { font:600 17px var(--f-numL); text-align:center; font-variant-numeric:lining-nums tabular-nums; }
+.pp-phone .noti { background:rgba(255,255,255,.92); color:#222; border-radius:5px; padding:3px 4px; display:flex; gap:3px; align-items:flex-start; text-align:left; }
+.pp-phone .noti .ic { width:9px; height:9px; margin-top:1px; border-radius:2px; background:#D2493F; flex:none; }
+.pp-phone .noti em { display:block; font-style:normal; font-size:9px; line-height:1.25; font-weight:600; }
+.pp-phone .noti b { display:block; font:700 11px var(--f-num); }
+.pp-phone .noti.none { background:rgba(255,255,255,.18); color:#fff; }
+.pp-phone .more { font-size:8px; text-align:center; opacity:.8; }
+.pp-phone .cam { position:absolute; top:2px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#0C0E11; }
+/* 화분 */
+.pp-plant .lf { transform-origin:55px 96px; transform:rotate(calc(var(--r) * 1deg)) scale(var(--s)); fill:#6FA070; stroke:#4B7A4F; stroke-width:1.2; transition:transform 1s, fill 1s; }
+.pp-plant .flower { opacity:0; transition:opacity 1s; } .pp-plant[data-s=good] .flower { opacity:1; }
+.pp-plant[data-s=good] .lf { fill:#5FB06A; }
+.pp-plant[data-s=ok] .lf { transform:rotate(calc(var(--r) * 1.1deg)) scale(calc(var(--s) * .93)); }
+.pp-plant[data-s=bad] .lf { fill:#B6A55A; stroke:#8A7A3A; transform:rotate(calc(var(--r) * 1.9deg + var(--k) * 12deg)) scale(calc(var(--s) * .78)); }
+.pp-plant[data-s=bad] .leaves { transform:translateY(6px); }
+/* 영수증 꽂이 */
+.pp-spike .slip { transition:transform .3s; }
+/* 좁은 화면: 덜 중요한 소품부터 숨긴다 */
+@media (max-width:1180px) { .pp-plant, .pp-phone, .pp-spike, .pp-coffee { display:none; } .pp-cal { right:3%; top:20%; } .pp-pig { right:5%; top:52%; } .pp-coins { right:6%; top:75%; } }
+@media (max-width:900px) { .pp-coins { display:none; } }
+/* 모바일: 지갑 아래 가로 줄 */
+@media (max-width:640px) {
+  .deskprops { position:absolute; inset:104px 0 auto 0; height:130px; display:flex; gap:14px; overflow-x:auto; padding:10px 16px; pointer-events:auto; z-index:3; scrollbar-width:none; align-items:flex-end; }
+  .pp { position:relative; inset:auto !important; flex:none; width:64px !important; display:block !important; }
+  .pp-cal { width:70px !important; } .pp-phone { width:60px !important; } .pp-pig { width:80px !important; }
+}
+@media (prefers-reduced-motion:reduce) { .pp, .pp * { transition:none !important; animation:none !important; } }

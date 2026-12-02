@@ -16,10 +16,10 @@ async function thumbnail(file) {
 export function mountScan(body, ctx) {
   const root = el('<div class="scn"></div>');
   body.innerHTML = ''; body.appendChild(root);
-  let state = 'idle', file = null, url = '', thumb = '', r = null, err = '', keyOk = true, mood = '없음', checked = new Set(), saved = null, token = 0, acked = false;
+  let state = 'idle', file = null, url = '', thumb = '', r = null, err = '', keyOk = true, mood = '없음', checked = new Set(), saved = null, token = 0, acked = false, draftId = '';
   fetch('/api/status').then(x => x.json()).then(s => { keyOk = !!s.key_set; if (state === 'idle') paint(); }).catch(() => { keyOk = false; });
 
-  const reset = () => { draft = {}; token++; if (url) URL.revokeObjectURL(url); state = 'idle'; file = null; url = ''; thumb = ''; r = null; err = ''; mood = '없음'; checked = new Set(); saved = null; acked = false; paint(); };
+  const reset = () => { draft = {}; draftId = ''; token++; if (url) URL.revokeObjectURL(url); state = 'idle'; file = null; url = ''; thumb = ''; r = null; err = ''; mood = '없음'; checked = new Set(); saved = null; acked = false; paint(); };
 
   function pick(f) {
     if (!f) return;
@@ -36,7 +36,7 @@ export function mountScan(body, ctx) {
       const data = await res.json().catch(() => ({}));
       if (my !== token) return;
       if (!res.ok) throw new Error(data.error || '영수증을 읽지 못했어요.');
-      r = data.receipt; thumb = th; state = 'result'; checked = new Set();
+      r = data.receipt; thumb = th; state = 'result'; checked = new Set(); draftId = store.addDraft(r, th);   // 등록 전에 닫아도 읽은 결과가 사라지지 않게 보관한다
     } catch (e) {
       if (my !== token) return;
       err = e.message; state = 'ready';
@@ -46,15 +46,29 @@ export function mountScan(body, ctx) {
 
   const flagged = () => ['store', 'date', 'total'].filter(k => (r.review || []).includes(k));
 
+  // 읽었지만 등록하지 않은 영수증 목록(지갑 책상의 영수증 꽂이와 같은 데이터)
+  const draftsHtml = () => {
+    const ds = store.drafts(); if (!ds.length) return '';
+    return `<section class="scn-drafts"><h4>아직 등록하지 않은 영수증 ${ds.length}장</h4><ul>${ds.map(d => `<li data-id="${d.id}">${/^data:image\//.test(d.thumb) ? `<img src="${d.thumb}" alt="">` : '<i class="noimg"></i>'}<span><b>${esc(d.r.store || '사용처 없음')}</b><small>${esc(d.r.date || '일자 없음')} · ${esc(d.r.total || '-')}원${(d.r.review || []).length ? ' · 확인이 필요해요' : ''}</small></span><button type="button" class="btn primary" data-resume>이어서 확인</button><button type="button" class="btn" data-del>삭제</button></li>`).join('')}</ul></section>`;
+  };
+
   function paint() {
     if (state === 'idle') {
       root.innerHTML = `<div class="scn-idle">
         <label class="drop" id="drop"><input type="file" accept="image/*" id="file" hidden>
           <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 20V14a4 4 0 0 1 4-4h6M40 10h6a4 4 0 0 1 4 4v6M50 44v6a4 4 0 0 1-4 4h-6M24 54h-6a4 4 0 0 1-4-4v-6M10 32h44"/></svg>
           <b>영수증 사진을 끌어다 놓거나 눌러서 선택하세요</b><span>JPG, PNG · 15MB 이하. 읽은 뒤에 확인하고 고칠 수 있어요.</span></label>
+        ${draftsHtml()}
         ${err ? `<p class="scn-err">${esc(err)}</p>` : ''}
         ${keyOk ? '' : '<p class="scn-err">서버에 OpenAI 키가 없어 읽을 수 없어요. 프로젝트 폴더의 .env 파일에 OPENAI_API_KEY=... 를 넣고 서버를 다시 실행해 주세요.</p>'}</div>`;
       const drop = root.querySelector('#drop');
+      root.querySelectorAll('.scn-drafts li').forEach(li => {
+        li.querySelector('[data-resume]').onclick = () => {
+          const d = store.drafts().find(x => x.id === li.dataset.id); if (!d) return;
+          r = d.r; thumb = d.thumb; url = d.thumb; draftId = d.id; state = 'result'; checked = new Set(); mood = '없음'; err = ''; draft = {}; paint();
+        };
+        li.querySelector('[data-del]').onclick = () => { store.removeDraft(li.dataset.id); paint(); };
+      });
       root.querySelector('#file').onchange = e => pick(e.target.files[0]);
       drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
       drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
@@ -125,7 +139,7 @@ export function mountScan(body, ctx) {
       const amount = +f.total.value.replace(/\D/g, ''), d = f.date.value;
       if (!amount || !d) { root.querySelector('#hint').textContent = '일자와 금액은 꼭 필요해요.'; return; }
       const tx = store.add({ date: d, type: '지출', amount, category: f.category.value, payment: f.payment.value, store: f.store.value.trim(), memo: f.memo.value.trim(), mood, image: thumb });
-      saved = tx; state = 'done'; draft = {}; paint();
+      saved = tx; state = 'done'; draft = {}; if (draftId) { store.removeDraft(draftId); draftId = ''; } paint();
     };
   }
 

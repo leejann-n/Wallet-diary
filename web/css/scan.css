@@ -31,3 +31,14 @@
 
 .scn-side .fld { margin-left:-11px; }
 .scn .ack { display:flex; gap:8px; align-items:center; padding:9px 12px; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:13.5px; }
+
+/* 읽었지만 아직 등록하지 않은 영수증 */
+.scn-drafts { margin-top:16px; }
+.scn-drafts h4 { margin:0 0 8px; font-size:15px; }
+.scn-drafts ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.scn-drafts li { display:grid; grid-template-columns:48px 1fr auto auto; gap:12px; align-items:center; padding:8px 10px; background:#FEFEFB; border:1px dashed #8A8472; }
+.scn-drafts img, .scn-drafts .noimg { width:48px; height:60px; object-fit:cover; border:1px solid #D5D0C2; background:#EEE9DC; }
+.scn-drafts small { display:block; margin-top:2px; color:#6B6252; }
+.scn-drafts span { min-width:0; } .scn-drafts b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:640px) { .scn-drafts li { grid-template-columns:48px 1fr; } .scn-drafts li .btn { grid-column:2; } }
+

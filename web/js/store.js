@@ -6,7 +6,7 @@ import { daysIn, pad, todayStr, ymAdd, ymOf, thisYm } from './util.js';
 
 const KEY = 'wallet.v1';
 const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false,
-  budget: 0, goals: [], subChecks: {}, shop: [], pledges: {}, profile: { name: '', since: todayStr() } });   // profile: 회원증 { name, since } / shop: 살 것 목록 [{id,name,amount,done,txId}] / pledges: 이번 달 다짐 { 'YYYY-MM': 글 } / budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
+  budget: 0, goals: [], subChecks: {}, shop: [], pledges: {}, profile: { name: '', since: todayStr() }, scanDrafts: [] });   // scanDrafts: 읽었지만 아직 등록하지 않은 영수증 [{id,r,thumb,at}] / profile: 회원증 { name, since } / shop: 살 것 목록 [{id,name,amount,done,txId}] / pledges: 이번 달 다짐 { 'YYYY-MM': 글 } / budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
 
 function load() {
   try {
@@ -99,6 +99,11 @@ export const store = {
   setPledge(ym, text) { if (text) state.pledges[ym] = String(text).slice(0, 2000); else delete state.pledges[ym]; save(); },
   pledgeArchive(ym = thisYm()) { return Object.keys(state.pledges).filter(k => k < ym && state.pledges[k].trim()).sort().reverse().map(k => ({ ym: k, text: state.pledges[k] })); },
 
+  // 읽었지만 아직 등록하지 않은 영수증(OCR 결과 보관). 등록하거나 직접 지우면 없어진다. 최대 5장.
+  drafts() { return state.scanDrafts; },
+  addDraft(r, thumb) { const d = { id: 'd' + newId(), r, thumb: thumb || '', at: todayStr() }; state.scanDrafts.push(d); while (state.scanDrafts.length > 5) state.scanDrafts.shift(); save(); return d.id; },
+  removeDraft(id) { state.scanDrafts = state.scanDrafts.filter(d => d.id !== id); save(); },
+
   // 회원증 / 목표 사진
   profile() { const first = state.txs.reduce((m, t) => (t.date < m ? t.date : m), state.profile.since); return { name: state.profile.name || '', since: first }; },
   setName(n) { state.profile.name = String(n || '').trim().slice(0, 20); save(); },
@@ -106,7 +111,7 @@ export const store = {
 
   isSample() { return state.sample; },
   replaceAll(data) {
-    const keep = { shop: state.shop.length ? state.shop : (data.shop || []), pledges: Object.keys(state.pledges).length ? state.pledges : (data.pledges || {}) };   // 직접 쓴 메모는 샘플로 덮지 않는다
+    const keep = { shop: state.shop.length ? state.shop : (data.shop || []), pledges: Object.keys(state.pledges).length ? state.pledges : (data.pledges || {}), scanDrafts: state.scanDrafts };   // 직접 쓴 메모는 샘플로 덮지 않는다
     state = { ...fresh(), ...data, ...keep, profile: state.profile, v: 1 }; save(); this.ensureRecurring();
   },
   reset() { state = fresh(); save(); },

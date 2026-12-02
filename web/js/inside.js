@@ -6,6 +6,7 @@ import { noSpend } from './stats.js';
 import { monthPool, goalProgress } from './savings.js';
 import { $, esc, thisYm, todayStr, ymAdd } from './util.js';
 import { catIcon } from './constants.js';
+import { showTip, hideTip, bindTip } from './tip.js';
 
 const num = n => Math.round(n).toLocaleString('ko-KR');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,21 +46,6 @@ export function initInside(ctx) {
   wallet.appendChild(root);
   const q = s => $(s, root);
   const bills = q('.g-bills'), rcs = q('.g-rcs'), win = q('.win'), up = q('.win-up'), file = q('input[type=file]'), idc = q('.g-id'), cpn = q('.g-cpn'), zip = q('.g-zip');
-
-  // ── 말풍선(마우스를 올리거나 키보드 포커스) ──
-  let tip = null;
-  const hideTip = () => { if (tip) { tip.remove(); tip = null; } };
-  const showTip = (node, html) => {
-    hideTip(); tip = document.createElement('div'); tip.className = 'itip'; tip.setAttribute('role', 'tooltip'); tip.innerHTML = html; document.body.appendChild(tip);
-    const r = node.getBoundingClientRect(), w = tip.offsetWidth; let y = r.top - tip.offsetHeight - 10; if (y < 8) y = r.bottom + 10;
-    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = y + 'px';
-  };
-  const bindTip = (node, html) => {
-    node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(node, html(node)); });
-    node.addEventListener('pointerleave', hideTip);
-    node.addEventListener('focus', () => { if (node.matches(':focus-visible')) showTip(node, html(node)); });
-    node.addEventListener('blur', hideTip);
-  };
 
   // ── 대화창(회원증 이름 바꾸기, 영수증 상세) ──
   function dialog(html, setup) {
