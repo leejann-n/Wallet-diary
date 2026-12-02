@@ -1,6 +1,83 @@
 # 지갑 컨셉 가계부
 
-영수증 OCR 가계부. `python server.py`(또는 `4_run_wallet.bat`)로 서버를 켜고 http://127.0.0.1:8765/ 를 연다.
+원목 책상 위 반지갑에서 카드를 꺼내 쓰는 **로컬 가계부**. 영수증 사진을 올리면 OpenAI(`gpt-4o-mini`)가 읽고, 사용자가 확인·수정한 뒤에만 가계부에 등록한다. 데이터는 내 브라우저(localStorage)에만 저장된다.
+
+## 화면 구성
+
+지갑을 열면 카드 6장이 부채꼴로 나오고, 카드를 누르면 기능이 펼쳐진다.
+
+| 카드 | 하는 일 |
+|---|---|
+| 가계부 달력 | 수입·지출을 달력으로 보고 직접 입력, 고정지출 자동 반영 |
+| 영수증 스캔 | 사진 → OCR → 일자·사용처·금액 확인(애매한 항목은 대조 체크) → 등록. 읽고 등록하지 않은 영수증은 보관 |
+| 이달의 리포트 | 카테고리·요일·시간대·기분별 통계와 AI 한 줄 분석 |
+| 무지출 챌린지 | 안 쓴 날을 도장으로 모으기 |
+| 저축 목표 | 목표별 달성률, 월 예산에서 남은 돈 자동 적립 |
+| 구독 탐정 | 반복 결제를 찾아 새는 구독료 점검 |
+
+모든 그림은 장식이 아니라 실제 데이터를 보여주거나 기능으로 연결된다.
+
+- **지갑 속(열었을 때):** 지폐(현금 잔액), 삐져나온 영수증(최근 거래), 사진창(저축 목표), 회원증, 무지출 쿠폰, 동전 지퍼(이번 달 아낀 돈)
+- **책상 소품(눌러서 해당 기능으로 이동):** 커피잔(카페 지출 비율), 탁상 달력(오늘 지출), 동전 더미(오늘 쓸 수 있는 돈), 돼지저금통(저축률), 스마트폰(7일 안 고정지출), 영수증 꽂이(등록 안 한 영수증), 화분(예산 대비 지출), 창문 빛(시간대)
+- **메모장:** "살 것" 체크리스트(체크하면 지출 등록 제안), "이번 달 다짐"(월별 메모, 지난 달은 보관함)
+- 좁은 화면(≤640px)에서는 소품과 지갑 속 내용물이 가로 줄로 바뀐다.
+
+## 시작하기
+
+필요: Python 3.10 이상, OpenAI API 키(영수증 스캔과 AI 분석에만 필요. 나머지 기능은 키 없이 동작).
+
+```bash
+pip install -r requirements.txt      # 또는 1_install.bat
+cp .env.example .env                 # 열어서 OPENAI_API_KEY=sk-... 입력
+python server.py                     # 또는 4_run_wallet.bat
+```
+
+브라우저에서 http://127.0.0.1:8765/ 를 연다. 포트는 환경변수 `PORT`로 바꾼다.
+처음 화면이 비어 있으면 오른쪽 아래 "샘플 데이터 불러오기"로 둘러볼 수 있고, "초기화"로 모두 지운다.
+`requirements.txt`의 `wxPython`은 기존 데스크톱 앱(`app.py`)용이며, 웹앱만 쓴다면 없어도 된다.
+
+주소에 `?hour=21`을 붙이면 책상 조명을 그 시각으로 미리 볼 수 있다.
+
+## 프로젝트 구조
+
+```
+server.py            Starlette 서버: web/ 정적 파일 + API
+ocr.py, receipt.py   영수증 OCR(gpt-4o-mini)·검산 로직 (한 곳에만 둔다)
+insight.py           리포트의 AI 분석
+pdf_export.py        PDF 내보내기
+app.py 외            기존 wxPython 데스크톱 앱 (보존)
+tests/               파이썬 단위 테스트
+tools/fetch_fonts.py 글꼴 내려받기
+web/
+  index.html
+  css/               화면별 스타일 (type.css가 글꼴, props/inside/notes가 소품·내용물·메모)
+  js/store.js        localStorage 저장소(키 wallet.v1)
+  js/wallet.js       지갑 열림/닫힘, 카드 부채꼴
+  js/cards/          카드별 기능 6종
+  js/props.js, inside.js, notes.js, tip.js   책상 소품, 지갑 속, 메모장, 말풍선
+  fonts/             오프라인 글꼴
+```
+
+## API
+
+| 경로 | 설명 |
+|---|---|
+| `GET /api/status` | 서버 키 설정 여부 |
+| `POST /api/scan` | 영수증 이미지(15MB 이하) → 읽은 결과 JSON |
+| `POST /api/insight` | 리포트용 AI 분석 |
+
+OpenAI 키는 서버(`.env`)에서만 쓰며 브라우저로 내려가지 않는다. `.env`는 git에 올라가지 않는다.
+
+## 테스트
+
+```bash
+python -m unittest tests/test_receipt.py tests/test_ocr.py tests/test_storage.py tests/test_pdf.py tests/test_insight.py
+```
+
+## 개인정보와 데이터
+
+- 거래·메모·목표 사진은 브라우저 localStorage에만 있다. 서버로 보내는 것은 스캔할 영수증 이미지와 분석 요청뿐이다.
+- 브라우저 데이터를 지우면 가계부도 사라진다. 백업 기능은 아직 없다.
 
 ## 글꼴 (오프라인 동작)
 
