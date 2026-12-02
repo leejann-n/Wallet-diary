@@ -7,6 +7,7 @@ import { monthPool, goalProgress } from './savings.js';
 import { $, esc, thisYm, todayStr, ymAdd } from './util.js';
 import { catIcon } from './constants.js';
 import { showTip, hideTip, bindTip } from './tip.js';
+import { makeDialog } from './dialog.js';
 
 const num = n => Math.round(n).toLocaleString('ko-KR');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,24 +49,7 @@ export function initInside(ctx) {
   const bills = q('.g-bills'), rcs = q('.g-rcs'), win = q('.win'), up = q('.win-up'), file = q('input[type=file]'), idc = q('.g-id'), cpn = q('.g-cpn'), zip = q('.g-zip');
 
   // ── 대화창(회원증 이름 바꾸기, 영수증 상세) ──
-  function dialog(html, setup) {
-    hideTip();
-    const host = document.createElement('div'); host.className = 'pop-host';
-    host.innerHTML = `<section class="pop" role="dialog" aria-modal="true">${html}</section>`;
-    document.body.appendChild(host); ctx.hold && ctx.hold(true);
-    const prev = document.activeElement;
-    const close = () => { host.remove(); ctx.hold && ctx.hold(false); if (prev && prev.focus) prev.focus({ preventScroll: true }); };
-    host.addEventListener('pointerdown', e => { if (e.target === host) close(); });
-    host.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
-    host.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
-      if (e.key !== 'Tab') return;
-      const f = [...host.querySelectorAll('button:not([disabled]), input')], i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-    });
-    setup(host.firstElementChild, close);
-    (host.querySelector('input') || host.querySelector('.pop-go') || host.querySelector('button')).focus({ preventScroll: true });
-  }
+  const dialog = makeDialog(ctx, hideTip);
 
   // ── 그리기 ──
   function paintBills() {

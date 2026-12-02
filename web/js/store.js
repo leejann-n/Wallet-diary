@@ -19,7 +19,10 @@ function load() {
 let state = load();
 const subs = new Set();
 const notify = () => subs.forEach(f => f());
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); notify(); }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { window.dispatchEvent(new CustomEvent('wallet-save-failed', { detail: e })); }   // 저장 공간이 가득 차도 화면은 멈추지 않는다
+  notify();
+}
 const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 export const store = {
@@ -110,6 +113,14 @@ export const store = {
   setGoalPhoto(id, url) { const g = state.goals.find(x => x.id === id); if (g) { if (url) g.photo = url; else delete g.photo; save(); } },
 
   isSample() { return state.sample; },
+  // 백업: 전체 상태를 복사해 내보내고, 검증을 마친 데이터로 통째로 바꾼다.
+  exportState() { return JSON.parse(JSON.stringify(state)); },
+  storageBytes() { return JSON.stringify(state).length * 2; },   // localStorage는 글자당 2바이트로 센다
+  importState(data) {
+    state = { ...fresh(), ...data, v: 1 };
+    if (!state.profile || !state.profile.since) state.profile = { name: '', ...state.profile, since: todayStr() };
+    save(); this.ensureRecurring();
+  },
   replaceAll(data) {
     const keep = { shop: state.shop.length ? state.shop : (data.shop || []), pledges: Object.keys(state.pledges).length ? state.pledges : (data.pledges || {}), scanDrafts: state.scanDrafts };   // 직접 쓴 메모는 샘플로 덮지 않는다
     state = { ...fresh(), ...data, ...keep, profile: state.profile, v: 1 }; save(); this.ensureRecurring();
