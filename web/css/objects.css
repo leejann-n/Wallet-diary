@@ -3,7 +3,7 @@
    화면별: 달력=다이어리 속지, 스캔=감열지 영수증, 리포트=은행 명세서, 챌린지=도장 쿠폰, 저축=탑승권, 구독=수사 파일 */
 
 .sheet { --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
-  --hand:"Gaegu","Malgun Gothic",cursive; --mono:"D2Coding","Consolas","Courier New","Malgun Gothic",monospace;
+  --hand:var(--f-hand); --mono:"D2Coding","Consolas","Courier New","Malgun Gothic",monospace;
   --pen-red:#B8322A; --pen-blue:#27489A; --gold:#E6BD72; --leather-ink:#F3E3C3;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.7'%3E%3CfeDistantLight azimuth='235' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23l)'/%3E%3C/svg%3E");
   border-radius:12px; box-shadow:0 34px 60px -22px rgba(30,14,4,.7), 0 0 0 1px rgba(0,0,0,.25); }
@@ -44,10 +44,10 @@
     repeating-linear-gradient(0deg, transparent 0 31px, rgba(86,120,150,.2) 31px 32px);
   background-size:2px 100%, 100% 100%, 100% 100%; background-position:23px 0, 0 0, 0 0; background-repeat:no-repeat, no-repeat, repeat; }
 .sheet[data-card=calendar] .cal-sum, .sheet[data-card=calendar] .cal-grid, .sheet[data-card=calendar] .cal-panel { background:rgba(255,252,242,.55); border:1.5px solid rgba(60,40,20,.38); border-radius:3px 7px 4px 8px; box-shadow:1px 2px 0 rgba(60,40,20,.12); }
-.sheet[data-card=calendar] .cal-nav h3 { font:700 34px/1 var(--hand); letter-spacing:0; }
+.sheet[data-card=calendar] .cal-nav h3 { font:400 34px/1 var(--hand); letter-spacing:0; }
 .sheet[data-card=calendar] .rp-arrow { border:1.5px solid rgba(60,40,20,.4); background:transparent; border-radius:50%; }
 .sheet[data-card=calendar] .sum-grid > div { background:transparent; border-bottom:2px dashed rgba(60,40,20,.3); border-radius:0; padding:var(--sp-1) var(--sp-2) var(--sp-2); }
-.sheet[data-card=calendar] .sum-grid b { font:700 26px/1.1 var(--hand); }
+.sheet[data-card=calendar] .sum-grid b { font:400 26px/1.1 var(--hand); }
 .sheet[data-card=calendar] .sum-grid .in { color:var(--pen-blue); } .sheet[data-card=calendar] .sum-grid .out { color:var(--pen-red); }
 .sheet[data-card=calendar] .dl { font-family:var(--hand); font-size:16px; border-radius:3px; }
 .sheet[data-card=calendar] .dl.up { background:rgba(255,126,110,.35); color:#7A1D16; } .sheet[data-card=calendar] .dl.dn { background:rgba(110,170,255,.3); color:#1B3A7A; }
@@ -55,15 +55,15 @@
 .sheet[data-card=calendar] .cd { border:1px solid rgba(60,40,20,.22); border-radius:2px;
   background:linear-gradient(rgba(255,110,96,calc(var(--a) * .75)), rgba(255,110,96,calc(var(--a) * .75))), rgba(255,255,255,.25); }   /* 많이 쓴 날은 형광펜으로 칠한 느낌 */
 .sheet[data-card=calendar] .cd:hover { border-color:#4E2420; }
-.sheet[data-card=calendar] .cd .n { font:700 17px/1 var(--hand); }
-.sheet[data-card=calendar] .cd .in { font:700 14px/1.1 var(--hand); color:var(--pen-blue); } .sheet[data-card=calendar] .cd .out { font:700 14px/1.1 var(--hand); color:var(--pen-red); }
+.sheet[data-card=calendar] .cd .n { font:400 17px/1 var(--hand); }
+.sheet[data-card=calendar] .cd .in { font:400 14px/1.1 var(--hand); color:var(--pen-blue); } .sheet[data-card=calendar] .cd .out { font:400 14px/1.1 var(--hand); color:var(--pen-red); }
 .sheet[data-card=calendar] .cd.today .n { background:#FFE066; color:#2B2620; border-radius:3px; }
 .sheet[data-card=calendar] .cd.sel { border:2.5px solid var(--pen-red); border-radius:48% 52% 46% 54% / 56% 44% 56% 44%; box-shadow:none; }   /* 빨간 펜으로 동그라미 */
 .sheet[data-card=calendar] .cal-none { font-family:var(--hand); font-size:17px; }
-.sheet[data-card=calendar] .pn-head h4 { font:700 26px/1 var(--hand); }
+.sheet[data-card=calendar] .pn-head h4 { font:400 26px/1 var(--hand); }
 .sheet[data-card=calendar] .tx li { background:rgba(255,253,246,.8); border:1px solid rgba(60,40,20,.28); border-radius:3px; }
 .sheet[data-card=calendar] .tx > li > b { font-family:var(--hand); font-size:20px; }
-.sheet[data-card=calendar] .tx-form h4 { font:700 26px/1 var(--hand); }
+.sheet[data-card=calendar] .tx-form h4 { font:400 26px/1 var(--hand); }
 .sheet[data-card=calendar] .seg { border-color:rgba(60,40,20,.4); border-radius:4px; } .sheet[data-card=calendar] .seg button.on { background:#4E2420; color:var(--leather-ink); }
 .sheet[data-card=calendar] .mo.on { background:#FFE066; border-color:#C9A200; }
 
@@ -118,14 +118,14 @@
 .sheet[data-card=challenge] .ch { position:relative; max-width:860px; margin:0 auto; padding:var(--sp-6); background:#FFF6E2; border-radius:18px; box-shadow:0 18px 30px -14px rgba(70,40,10,.6), 0 0 0 2px #B7793E inset, 0 0 0 7px #FFF6E2 inset, 0 0 0 9px rgba(183,121,62,.55) inset; }
 .sheet[data-card=challenge] .ch-nums > div { background:transparent; border:2px dashed rgba(183,121,62,.7); border-radius:10px; }
 .sheet[data-card=challenge] .ch-nums b { font-family:var(--hand); font-size:52px; }
-.sheet[data-card=challenge] .ch-sec h4 { font:700 28px/1 var(--hand); color:#8A4F1F; }
+.sheet[data-card=challenge] .ch-sec h4 { font:400 28px/1 var(--hand); color:#8A4F1F; }
 .sheet[data-card=challenge] .board { background:transparent; border:0; padding:var(--sp-1) 0; }
 .sheet[data-card=challenge] .day { aspect-ratio:1; border-radius:50%; background:rgba(255,255,255,.55); border:2px dashed rgba(150,100,55,.5); }
 .sheet[data-card=challenge] .day.spent { background:rgba(150,100,55,.12); border-style:solid; border-color:rgba(150,100,55,.25); }
 .sheet[data-card=challenge] .day.future { background:transparent; border-color:rgba(150,100,55,.3); } .sheet[data-card=challenge] .day.before { border-color:transparent; }
 .sheet[data-card=challenge] .day.none { background:rgba(255,255,255,.7); }
 .sheet[data-card=challenge] .day.today { outline:3px solid #B7793E; outline-offset:2px; }
-.sheet[data-card=challenge] .day .n { left:50%; top:3px; transform:translateX(-50%); font:700 13px/1 var(--hand); }
+.sheet[data-card=challenge] .day .n { left:50%; top:3px; transform:translateX(-50%); font:400 17px/1 var(--hand); }
 .sheet[data-card=challenge] .stamp { inset:12% 8% 0; width:84%; }
 .sheet[data-card=challenge] .medal { background:#FFFDF4; border:2px dashed rgba(183,121,62,.6); border-radius:12px; }
 .sheet[data-card=challenge] .medal.got { background:linear-gradient(180deg,#FFF3C4,#FFFDF4); border-style:solid; border-color:#D9A63A; }
