@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 지갑 가계부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/wallet.css">
 <link rel="stylesheet" href="css/cards.css">
@@ -16,18 +18,41 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%238B4A2B%27/%3E%3Crect x=%274%27 y=%2711%27 width=%2724%27 height=%2713%27 rx=%273%27 fill=%27%23EBCB8B%27/%3E%3C/svg%3E">
 </head>
 <body>
-  <main class="stage">
-    <section class="wallet" id="wallet" aria-label="카드 지갑">
-      <header class="plate">
-        <span class="plate-label">이번 달 잔액</span>
-        <strong class="plate-value" id="balance">-</strong>
-      </header>
-      <ul class="slots" id="cards"></ul>
-    </section>
-    <div class="tools">
-      <span class="hint">카드를 눌러 열어 보세요</span>
-      <button class="link" id="seedBtn">샘플 데이터 불러오기</button>
-      <button class="link" id="resetBtn">초기화</button>
+  <main class="desk" id="desk">
+    <div class="props" aria-hidden="true">
+      <div class="receipt"><i></i><i></i><i></i><i class="s"></i><i></i><i class="s"></i><b></b></div>
+      <div class="coin c1"></div><div class="coin c2"></div><div class="coin c3"></div>
+    </div>
+
+    <div class="scene" id="scene">
+      <div class="rig">
+        <div class="wallet" id="wallet" tabindex="0" role="button" aria-expanded="false" aria-label="지갑 열기">
+          <div class="base">
+            <div class="lining"></div>
+            <div class="lip"><span class="stitch"></span></div>
+          </div>
+          <ul class="fan" id="cards"></ul>
+          <div class="lipL" aria-hidden="true"><span class="stitch"></span></div>
+          <div class="cover">
+            <div class="cf">
+              <span class="wear"></span><span class="stitch"></span>
+              <div class="emboss">
+                <span class="emboss-label">이번 달 잔액</span>
+                <strong class="emboss-value" id="balance">-</strong>
+              </div>
+              <span class="snap"></span>
+            </div>
+            <div class="cb"><span class="stitch"></span><i class="slip"></i><i class="slip s2"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="memo" id="memo"><span>마우스를 올려 지갑을 열어보세요</span></p>
+
+    <div class="notes">
+      <button class="note yellow" id="seedBtn">샘플 데이터<br>불러오기</button>
+      <button class="note pink" id="resetBtn">초기화</button>
     </div>
   </main>
 
