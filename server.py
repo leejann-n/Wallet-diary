@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
+import insight  # noqa: E402
 import ocr  # noqa: E402
 import settings  # noqa: E402
 
@@ -66,9 +67,27 @@ async def scan(request):
     return JSONResponse({"receipt": r.to_dict()})
 
 
+async def explain(request):
+    """요약 통계 -> 한 줄 칭호 + 해설 + 조언. 거래 원문은 받지 않는다."""
+    try:
+        body = await request.json()
+    except ValueError:
+        return JSONResponse({"error": "요청 형식이 올바르지 않습니다."}, status_code=400)
+    key = api_key()
+    if not key:
+        return JSONResponse({"error": "서버에 OpenAI 키가 없습니다. .env 파일에 OPENAI_API_KEY=... 를 넣어 주세요."}, status_code=503)
+    from starlette.concurrency import run_in_threadpool
+    try:
+        out = await run_in_threadpool(insight.make_insight, body.get("stats") or {}, body.get("tone", "basic"), key)
+    except ocr.OcrError as e:
+        return JSONResponse({"error": str(e)}, status_code=502)
+    return JSONResponse(out)
+
+
 app = Starlette(routes=[
     Route("/api/status", status),
     Route("/api/scan", scan, methods=["POST"]),
+    Route("/api/insight", explain, methods=["POST"]),
     Mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web"),
 ])
 

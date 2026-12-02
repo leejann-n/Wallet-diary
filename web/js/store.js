@@ -1,0 +1,69 @@
+// 가계부 데이터 (localStorage). 화면은 이 모듈만 거쳐서 읽고 쓴다.
+// 거래: { id, date:'YYYY-MM-DD', time?:'HH:MM', type:'수입'|'지출', amount, category, payment, store, memo,
+//        fixed:boolean, mood:'만족'|'그냥'|'후회'|'없음', image?:string(dataURL) }
+import { DEFAULT_CARDS } from './constants.js';
+import { daysIn, pad, todayStr, ymAdd, ymOf, thisYm } from './util.js';
+
+const KEY = 'wallet.v1';
+const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false });
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch { /* 깨진 데이터는 새로 시작 */ }
+  return fresh();
+}
+
+let state = load();
+const subs = new Set();
+const notify = () => subs.forEach(f => f());
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); notify(); }
+const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+export const store = {
+  subscribe(f) { subs.add(f); return () => subs.delete(f); },
+  all() { return state.txs; },
+  inMonth(ym) { return state.txs.filter(t => ymOf(t.date) === ym).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); },
+  get(id) { return state.txs.find(t => t.id === id); },
+  add(t) {
+    const tx = { id: newId(), time: '', memo: '', fixed: false, mood: '없음', payment: 'cash', ...t, amount: Math.round(Number(t.amount) || 0) };
+    state.txs.push(tx); save(); return tx;
+  },
+  update(id, patch) {
+    const t = state.txs.find(x => x.id === id); if (!t) return null;
+    Object.assign(t, patch); if ('amount' in patch) t.amount = Math.round(Number(patch.amount) || 0);
+    save(); return t;
+  },
+  remove(id) { state.txs = state.txs.filter(t => t.id !== id); save(); },
+
+  cards() { return state.cards; },
+  methods() { return [...state.cards.map(c => ({ id: c.id, name: c.name, color: c.color })), { id: 'cash', name: '현금', color: '#6B7A72' }, { id: 'bank', name: '계좌이체', color: '#3F6E5C' }]; },
+  methodName(id) { return (this.methods().find(m => m.id === id) || { name: id || '-' }).name; },
+  addCard(name, color) { const c = { id: 'card-' + newId(), name, color }; state.cards.push(c); save(); return c; },
+
+  recurring() { return state.recurring; },
+  addRecurring(r) { const x = { id: 'r' + newId(), start: thisYm(), ...r }; state.recurring.push(x); this.ensureRecurring(); return x; },
+  removeRecurring(id) { state.recurring = state.recurring.filter(r => r.id !== id); save(); },
+
+  // 고정지출: 시작 월부터 이번 달까지, 지난 날짜의 것을 자동 등록한다. 한 번 등록한 것은 지워도 다시 만들지 않는다.
+  ensureRecurring(today = todayStr()) {
+    let changed = false;
+    const nowYm = ymOf(today), day = +today.slice(8);
+    for (const r of state.recurring) {
+      for (let ym = r.start; ym <= nowYm; ym = ymAdd(ym, 1)) {
+        const d = Math.min(r.day, daysIn(ym));
+        if (ym === nowYm && d > day) continue;
+        const id = `rec-${r.id}-${ym}`;
+        if (state.recDone.includes(id)) continue;
+        state.recDone.push(id);
+        state.txs.push({ id, date: `${ym}-${pad(d)}`, time: '', type: r.type || '지출', amount: r.amount, category: r.category, payment: r.payment || 'bank', store: r.title, memo: '', fixed: true, mood: '없음' });
+        changed = true;
+      }
+    }
+    if (changed) save();
+  },
+
+  isSample() { return state.sample; },
+  replaceAll(data) { state = { ...fresh(), ...data, v: 1 }; save(); this.ensureRecurring(); },
+  reset() { state = fresh(); save(); },
+};
+
+store.ensureRecurring();

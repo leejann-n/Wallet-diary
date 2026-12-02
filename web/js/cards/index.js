@@ -1,3 +1,4 @@
+import { mountReport } from './report.js';
 // 카드 6장의 정의. mount(body, ctx)가 펼쳐진 화면의 내용을 채운다.
 const G = d => `<svg class="logo" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
@@ -16,7 +17,7 @@ export const CARDS = [
     mount: soon('영수증 스캔', '준비 중입니다.') },
   { id: 'report', title: '이달의 리포트', sub: '어디에 썼는지 돌아보기', color: '#7A3E8E',
     logo: G('<path d="M6 28V6M6 28h22"/><rect x="11" y="16" width="4" height="9"/><rect x="18" y="11" width="4" height="14"/><rect x="25" y="19" width="3" height="6"/>'),
-    mount: soon('이달의 리포트', '다음 단계에서 만듭니다.') },
+    mount: mountReport },
   { id: 'challenge', title: '무지출 챌린지', sub: '안 쓴 날을 모아요', color: '#D2493F',
     logo: G('<circle cx="17" cy="17" r="11"/><path d="M11 17.5l4 4 8-9"/>'),
     mount: soon('무지출 챌린지', '다음 단계에서 만듭니다.') },
