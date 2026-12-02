@@ -29,3 +29,4 @@
 - 글꼴 지정은 `web/css/type.css` 한 곳에서 한다(제목 명조 / 숫자 Cormorant / 본문 Pretendard / 메모 나눔손글씨). 글꼴 파일은 `web/fonts/`, 출처는 README.md.
 - 열린 지갑 속 내용물은 `web/js/inside.js`, `web/css/inside.css`가 실제 데이터로 그린다: 지폐(현금 결제수단 잔액), 삐져나온 영수증(최근 거래 3건), 투명 사진창(저축 목표, 사진은 목표 `photo`), 회원증(`profile` 이름·시작일 + 리포트가 캐시한 AI 칭호), 도장 쿠폰(무지출), 동전 지퍼(`monthPool`=이번 달 아낀 돈).
 - 책상 위 소품은 `web/js/props.js`, `web/css/props.css`(말풍선은 `web/js/tip.js`): 커피잔=카페 지출 비율, 탁상 달력=오늘 지출, 동전 더미=오늘 쓸 수 있는 돈, 돼지저금통=저축 목표, 스마트폰=7일 안 고정지출, 영수증 꽂이=읽었지만 등록 안 한 영수증(store `scanDrafts`), 화분=예산 대비 지출, 창문 빛=시각(`?hour=21`로 미리보기). 눌러서 해당 카드로 연결된다.
+- 정적 데모(GitHub Pages) 지원: `web/js/env.js`가 `api/status` 응답으로 서버/데모 모드를 구분한다. 데모에서는 `web/js/demo.js`의 샘플 영수증 3장·브라우저 OCR(Tesseract.js)·통계 기반 해설 문구를 쓴다. 서버 호출 경로는 항상 상대 경로(`api/...`)로 쓴다. 배포는 `.github/workflows/pages.yml`(web/ 폴더만).

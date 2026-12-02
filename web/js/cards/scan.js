@@ -3,6 +3,8 @@ import { store } from '../store.js';
 import { EXPENSE_CATS, MOODS, MOOD_ICON } from '../constants.js';
 import { guessCategory, guessPayment } from '../guess.js';
 import { el, esc, todayStr, won } from '../util.js';
+import { env, setDemo } from '../env.js';
+import { SAMPLES, browserOcr } from '../demo.js';
 
 const FIELD_NAME = { store: '사용처', date: '일자', total: '금액' };
 
@@ -16,27 +18,54 @@ async function thumbnail(file) {
 export function mountScan(body, ctx) {
   const root = el('<div class="scn"></div>');
   body.innerHTML = ''; body.appendChild(root);
-  let state = 'idle', file = null, url = '', thumb = '', r = null, err = '', keyOk = true, mood = '없음', checked = new Set(), saved = null, token = 0, acked = false, draftId = '';
-  fetch('/api/status').then(x => x.json()).then(s => { keyOk = !!s.key_set; if (state === 'idle') paint(); }).catch(() => { keyOk = false; });
+  let state = 'idle', file = null, url = '', thumb = '', r = null, err = '', keyOk = true, mood = '없음', checked = new Set(), saved = null, token = 0, acked = false, draftId = '', sampleId = 0, ocrNote = '', prog = '';
+  // 서버가 있으면 키 설정 여부를 확인하고, 없으면(정적 데모) 샘플 영수증과 브라우저 OCR을 쓴다.
+  env.ready.then(() => {
+    if (env.demo) { if (state === 'idle') paint(); return; }
+    return fetch('api/status').then(x => x.json()).then(s => { keyOk = !!s.key_set; if (state === 'idle') paint(); }).catch(() => { setDemo(); if (state === 'idle') paint(); });
+  });
 
-  const reset = () => { draft = {}; draftId = ''; token++; if (url) URL.revokeObjectURL(url); state = 'idle'; file = null; url = ''; thumb = ''; r = null; err = ''; mood = '없음'; checked = new Set(); saved = null; acked = false; paint(); };
+  const reset = () => { draft = {}; draftId = ''; sampleId = 0; ocrNote = ''; prog = ''; token++; if (url) URL.revokeObjectURL(url); state = 'idle'; file = null; url = ''; thumb = ''; r = null; err = ''; mood = '없음'; checked = new Set(); saved = null; acked = false; paint(); };
 
   function pick(f) {
     if (!f) return;
     if (!f.type.startsWith('image/')) { err = '이미지 파일(JPG, PNG 등)만 올릴 수 있어요.'; paint(); return; }
     token++; if (url) URL.revokeObjectURL(url);
-    file = f; url = URL.createObjectURL(f); state = 'ready'; err = ''; r = null; checked = new Set(); mood = '없음'; paint();
+    file = f; sampleId = 0; ocrNote = ''; url = URL.createObjectURL(f); state = 'ready'; err = ''; r = null; checked = new Set(); mood = '없음'; paint();
+  }
+
+  async function pickSample(n) {
+    try {
+      const s = SAMPLES.find(x => x.id === n), blob = await (await fetch(s.img)).blob();
+      pick(new File([blob], `receipt-${n}.png`, { type: 'image/png' })); sampleId = n; read();
+    } catch { err = '샘플 이미지를 불러오지 못했어요.'; paint(); }
   }
 
   async function read() {
-    const my = ++token; state = 'reading'; err = ''; paint();
+    const my = ++token; state = 'reading'; err = ''; ocrNote = ''; prog = ''; paint();
     try {
-      const fd = new FormData(); fd.append('image', file);
-      const [res, th] = await Promise.all([fetch('/api/scan', { method: 'POST', body: fd }), thumbnail(file).catch(() => '')]);
-      const data = await res.json().catch(() => ({}));
-      if (my !== token) return;
-      if (!res.ok) throw new Error(data.error || '영수증을 읽지 못했어요.');
-      r = data.receipt; thumb = th; state = 'result'; checked = new Set(); draftId = store.addDraft(r, th);   // 등록 전에 닫아도 읽은 결과가 사라지지 않게 보관한다
+      let rr, th;
+      if (!env.demo) {
+        const fd = new FormData(); fd.append('image', file);
+        let res;
+        try { res = await fetch('api/scan', { method: 'POST', body: fd }); } catch (e) { setDemo(); return read(); }   // 서버 연결이 끊기면 데모 방식으로 계속한다
+        const [data, t2] = await Promise.all([res.json().catch(() => ({})), thumbnail(file).catch(() => '')]);
+        if (my !== token) return;
+        if (!res.ok) throw new Error(data.error || '영수증을 읽지 못했어요.');
+        rr = data.receipt; th = t2;
+      } else if (sampleId) {
+        const [t2] = await Promise.all([thumbnail(file).catch(() => ''), new Promise(ok => setTimeout(ok, 900))]);
+        if (my !== token) return;
+        rr = JSON.parse(JSON.stringify(SAMPLES.find(x => x.id === sampleId).r)); th = t2;   // 미리 준비한 인식 결과
+      } else {
+        const [t2, got] = await Promise.all([thumbnail(file).catch(() => ''), browserOcr(file, (p, s) => {
+          if (my !== token) return; prog = p == null ? '한국어 인식 데이터를 내려받는 중이에요 (처음 한 번, 30초 안팎)' : `글자를 읽는 중이에요 ${p}%`;
+          const el2 = root.querySelector('.rp-sub'); if (el2) el2.textContent = prog;
+        })]);
+        if (my !== token) return;
+        rr = got; th = t2; ocrNote = '브라우저에서 읽은 결과라 정확도가 낮을 수 있어요. 일자·사용처·금액을 영수증과 꼭 대조해 주세요.';
+      }
+      r = rr; thumb = th; state = 'result'; checked = new Set(); draftId = store.addDraft(r, th);   // 등록 전에 닫아도 읽은 결과가 사라지지 않게 보관한다
     } catch (e) {
       if (my !== token) return;
       err = e.message; state = 'ready';
@@ -52,15 +81,21 @@ export function mountScan(body, ctx) {
     return `<section class="scn-drafts"><h4>아직 등록하지 않은 영수증 ${ds.length}장</h4><ul>${ds.map(d => `<li data-id="${d.id}">${/^data:image\//.test(d.thumb) ? `<img src="${d.thumb}" alt="">` : '<i class="noimg"></i>'}<span><b>${esc(d.r.store || '사용처 없음')}</b><small>${esc(d.r.date || '일자 없음')} · ${esc(d.r.total || '-')}원${(d.r.review || []).length ? ' · 확인이 필요해요' : ''}</small></span><button type="button" class="btn primary" data-resume>이어서 확인</button><button type="button" class="btn" data-del>삭제</button></li>`).join('')}</ul></section>`;
   };
 
-  function paint() {
+  const readingText = () => (env.demo ? (sampleId ? '미리 준비한 인식 결과를 불러오고 있어요.' : '브라우저 안에서 글자를 읽어요. 잠시 걸릴 수 있어요.') : '글자를 두 번 읽어 서로 맞는지 확인하고 있어요. 10~20초 걸릴 수 있어요.');
+  const demoNote = () => env.demo ? '<p class="demo-note">데모 버전: 정확한 OCR은 로컬 실행 시 사용 가능</p>' : '';
+  const samplesHtml = () => env.demo ? `<section class="scn-samples"><h4>샘플 영수증으로 해 보기</h4><p>누르면 미리 준비한 인식 결과로 확인 화면까지 진행해요.</p><div>${SAMPLES.map(s => `<button type="button" data-sample="${s.id}"><img src="${s.img}" alt=""><span>${esc(s.label)}</span></button>`).join('')}</div></section>` : '';
+  function paint() { paintBody(); root.insertAdjacentHTML('beforeend', demoNote()); root.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => pickSample(+b.dataset.sample)); }
+
+  function paintBody() {
     if (state === 'idle') {
       root.innerHTML = `<div class="scn-idle">
         <label class="drop" id="drop"><input type="file" accept="image/*" id="file" hidden>
           <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 20V14a4 4 0 0 1 4-4h6M40 10h6a4 4 0 0 1 4 4v6M50 44v6a4 4 0 0 1-4 4h-6M24 54h-6a4 4 0 0 1-4-4v-6M10 32h44"/></svg>
-          <b>영수증 사진을 끌어다 놓거나 눌러서 선택하세요</b><span>JPG, PNG · 15MB 이하. 읽은 뒤에 확인하고 고칠 수 있어요.</span></label>
+          <b>영수증 사진을 끌어다 놓거나 눌러서 선택하세요</b><span>${env.demo ? '직접 올린 사진은 브라우저에서 읽어요(정확도 낮음).' : 'JPG, PNG · 15MB 이하.'} 읽은 뒤에 확인하고 고칠 수 있어요.</span></label>
+        ${samplesHtml()}
         ${draftsHtml()}
         ${err ? `<p class="scn-err">${esc(err)}</p>` : ''}
-        ${keyOk ? '' : '<p class="scn-err">서버에 OpenAI 키가 없어 읽을 수 없어요. 프로젝트 폴더의 .env 파일에 OPENAI_API_KEY=... 를 넣고 서버를 다시 실행해 주세요.</p>'}</div>`;
+        ${keyOk || env.demo ? '' : '<p class="scn-err">서버에 OpenAI 키가 없어 읽을 수 없어요. 프로젝트 폴더의 .env 파일에 OPENAI_API_KEY=... 를 넣고 서버를 다시 실행해 주세요.</p>'}</div>`;
       const drop = root.querySelector('#drop');
       root.querySelectorAll('.scn-drafts li').forEach(li => {
         li.querySelector('[data-resume]').onclick = () => {
@@ -78,7 +113,7 @@ export function mountScan(body, ctx) {
     if (state === 'ready' || state === 'reading') {
       root.innerHTML = `<div class="scn-two">${head}<div class="scn-side">
         <h4>${state === 'reading' ? '영수증을 읽는 중이에요' : '이 사진을 읽을까요?'}</h4>
-        <p class="rp-sub">${state === 'reading' ? '글자를 두 번 읽어 서로 맞는지 확인하고 있어요. 10~20초 걸릴 수 있어요.' : '읽은 결과는 등록하기 전에 직접 확인하고 고칠 수 있어요.'}</p>
+        <p class="rp-sub">${state === 'reading' ? readingText() : '읽은 결과는 등록하기 전에 직접 확인하고 고칠 수 있어요.'}</p>
         ${err ? `<p class="scn-err">${esc(err)}</p>` : ''}
         <div class="row"><button class="btn primary" id="go" ${state === 'reading' ? 'disabled' : ''}>${err ? '다시 읽기' : '읽기 시작'}</button><button class="btn" id="again" ${state === 'reading' ? 'disabled' : ''}>다른 사진</button></div></div></div>`;
       root.querySelector('#go').onclick = read; root.querySelector('#again').onclick = reset;
@@ -104,6 +139,7 @@ export function mountScan(body, ctx) {
     };
     root.innerHTML = `<div class="scn-two">${head}<form class="scn-side" id="rf">
       <h4>읽은 결과를 확인해 주세요</h4>
+      ${ocrNote ? `<p class="scn-warn">${esc(ocrNote)}</p>` : ''}
       ${fl.length ? '<p class="scn-warn">빨간 항목은 읽기가 애매했어요. 영수증과 대조해 ‘확인’을 눌러야 등록할 수 있어요.</p>' : '<p class="rp-sub">값이 맞는지 한 번 보고 등록하세요.</p>'}
       <div class="two">${fld('date', '일자', `<input id="f-date" name="date" type="date" max="${todayStr()}" value="${date}">`)}
         ${fld('total', '금액(원)', `<input id="f-total" name="total" inputmode="numeric" value="${total ? (+total).toLocaleString() : ''}">`)}</div>

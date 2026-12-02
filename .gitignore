@@ -5,3 +5,14 @@ __pycache__/
 *.pyc
 .playwright-mcp/
 *.log
+
+# 비밀키·개인 데이터·실제 영수증 (샘플 이미지는 web/samples/, mock_assets/ 에 있는 가상 영수증만 올린다)
+.env*
+!.env.example
+receipts/
+uploads/
+scans/
+my_receipts/
+*.local.json
+backup*.json
+wallet-export*.json

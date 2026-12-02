@@ -1,0 +1,33 @@
+# web/ 폴더만 GitHub Pages로 배포한다(Python 서버 없이 정적 데모 모드로 동작).
+# 사전 설정: 저장소 Settings → Pages → Build and deployment → Source 를 "GitHub Actions"로 바꾼다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master, main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

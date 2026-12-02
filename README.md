@@ -22,7 +22,30 @@
 - **메모장:** "살 것" 체크리스트(체크하면 지출 등록 제안), "이번 달 다짐"(월별 메모, 지난 달은 보관함)
 - 좁은 화면(≤640px)에서는 소품과 지갑 속 내용물이 가로 줄로 바뀐다.
 
-## 시작하기
+## 데모 보기
+
+> **데모 링크:** https://leejann-n.github.io/Wallet-diary/ (GitHub Pages 설정 후 열립니다. 아래 "GitHub Pages 배포" 참고)
+
+<!-- 스크린샷 자리: docs/screenshots/ 에 이미지를 넣고 아래 줄의 주석을 풀어 쓰세요.
+![닫힌 지갑](docs/screenshots/closed.png)
+![열린 지갑](docs/screenshots/open.png)
+![영수증 스캔](docs/screenshots/scan.png)
+-->
+
+Python 서버 없이 정적 파일만으로 열 수 있다. 서버가 없으면 앱이 알아서 **정적 데모 모드**로 바뀐다(`api/status`에 응답이 없으면 데모).
+
+| | 로컬 실행(서버 모드) | 정적 데모(GitHub Pages) |
+|---|---|---|
+| 첫 화면 | 빈 지갑 (오른쪽 아래 "샘플 데이터 불러오기") | 처음 방문 때 샘플 데이터가 자동으로 채워짐(한 번만) |
+| 영수증 스캔 | OpenAI `gpt-4o-mini`로 읽고 두 번 검산 | 샘플 영수증 3장(미리 준비한 인식 결과), 직접 올린 사진은 브라우저의 Tesseract.js(한국어)로 읽음 — **정확도 낮음**, 항상 확인/수정 화면을 거침 |
+| AI 소비 해설 | OpenAI가 칭호·해설·조언 작성 | 통계로 미리 써둔 문구에서 골라 보여줌(톤 선택은 그대로) |
+| 데이터 저장 | 내 브라우저 localStorage | 내 브라우저 localStorage (방문자마다 따로) |
+| 필요한 것 | Python, OpenAI 키 | 없음 (직접 올린 사진 OCR은 첫 사용 때 인터넷에서 엔진과 한국어 데이터를 내려받음) |
+
+서버 호출이 실패해도(연결 끊김 등) 화면이 멈추지 않고 데모 방식으로 이어서 진행한다.
+모든 경로는 상대 경로라 `https://계정.github.io/저장소이름/` 아래에서도 그대로 동작한다.
+
+## 로컬 실행 (OCR 서버 포함)
 
 필요: Python 3.10 이상, OpenAI API 키(영수증 스캔과 AI 분석에만 필요. 나머지 기능은 키 없이 동작).
 
@@ -36,7 +59,15 @@ python server.py                     # 또는 4_run_wallet.bat
 처음 화면이 비어 있으면 오른쪽 아래 "샘플 데이터 불러오기"로 둘러볼 수 있고, "초기화"로 모두 지운다.
 `requirements.txt`의 `wxPython`은 기존 데스크톱 앱(`app.py`)용이며, 웹앱만 쓴다면 없어도 된다.
 
+데모 모드를 내 PC에서 확인하려면 서버 없이 정적 서버로 `web/`만 연다: `python -m http.server 8800 --directory web` → http://127.0.0.1:8800/
+
 주소에 `?hour=21`을 붙이면 책상 조명을 그 시각으로 미리 볼 수 있다.
+
+## GitHub Pages 배포
+
+`.github/workflows/pages.yml`이 `master`(또는 `main`)에 `web/` 변경이 push될 때마다 `web/` 폴더만 배포한다.
+`web/.nojekyll`이 있어 Jekyll 처리 없이 파일이 그대로 올라간다. 저장소 설정(Settings → Pages → Source를 GitHub Actions로)은 처음 한 번만 하면 된다.
+샘플 영수증 이미지는 `python tools/make_samples.py`로 다시 만들 수 있다(가상의 가게, 실제 영수증 아님).
 
 ## 프로젝트 구조
 
@@ -55,6 +86,8 @@ web/
   js/wallet.js       지갑 열림/닫힘, 카드 부채꼴
   js/cards/          카드별 기능 6종
   js/props.js, inside.js, notes.js, tip.js   책상 소품, 지갑 속, 메모장, 말풍선
+  js/env.js, demo.js 실행 환경 감지(서버/데모), 샘플 영수증·브라우저 OCR
+  samples/           데모용 가상 영수증 이미지 3장
   fonts/             오프라인 글꼴
 ```
 
@@ -62,7 +95,7 @@ web/
 
 | 경로 | 설명 |
 |---|---|
-| `GET /api/status` | 서버 키 설정 여부 |
+| `GET /api/status` | 서버 키 설정 여부 (이 응답으로 서버/데모 모드를 구분) |
 | `POST /api/scan` | 영수증 이미지(15MB 이하) → 읽은 결과 JSON |
 | `POST /api/insight` | 리포트용 AI 분석 |
 

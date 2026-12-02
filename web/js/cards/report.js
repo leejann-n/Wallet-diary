@@ -3,6 +3,7 @@ import { store } from '../store.js';
 import { MOOD_ICON, catIcon } from '../constants.js';
 import { buildSummary, byCategory, expenses, habit, monthTotals, moodStats, sum } from '../stats.js';
 import { el, esc, hash, thisYm, won, ymAdd } from '../util.js';
+import { env } from '../env.js';
 import { AUTO_UNIT, CAT_LABEL, TONES, UNITS, convert, eraLabels, fallbackInsight, unitById } from './report-text.js';
 
 const MAX_ICONS = 24;
@@ -87,9 +88,12 @@ export function mountReport(body, ctx) {
       lastInsightHTML = sec.innerHTML;
     };
     if (!force) { try { const c = JSON.parse(localStorage.getItem(ckey)); if (c) return show(c, ''); } catch { /* 캐시 없음 */ } }
+    await env.ready;
+    if (my !== tok) return;
+    if (env.demo) return show(fallbackInsight(summary, tone), '데모 버전: AI 대신 통계로 미리 써둔 문구를 골라 보여줘요. 톤도 바꿔 볼 수 있어요.');
     box.innerHTML = '<div class="ins-wait"><i></i><i></i><i></i> 소비 패턴을 읽는 중이에요</div>';
     try {
-      const res = await fetch('/api/insight', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const res = await fetch('api/insight', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tone, stats: { ...summary, ...eraLabels(ym) } }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '해설을 만들지 못했어요.');
@@ -98,7 +102,7 @@ export function mountReport(body, ctx) {
       show(data, '');
     } catch (e) {
       if (my !== tok) return;
-      show(fallbackInsight(summary, tone), `AI 연결에 실패해 기본 문구를 보여드려요. (${e.message})`);
+      show(fallbackInsight(summary, tone), `AI 연결에 실패해 기본 문구를 보여드려요. (${e instanceof TypeError ? '서버에 연결할 수 없어요' : e.message})`);
     }
   }
 
