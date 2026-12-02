@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 지갑 가계부</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/wallet.css">
+<link rel="stylesheet" href="css/cards.css">
+</head>
+<body>
+  <main class="stage">
+    <p class="hint" id="hint">지갑에 마우스를 올리거나 눌러 보세요</p>
+    <div class="wallet" id="wallet" tabindex="0" role="button" aria-expanded="false" aria-label="지갑 열기">
+      <div class="wallet-back"></div>
+      <ul class="cards" id="cards"></ul>
+      <div class="wallet-front">
+        <div class="stitch"></div>
+        <div class="engrave">
+          <span class="engrave-label">이번 달 잔액</span>
+          <span class="engrave-value" id="balance">-</span>
+        </div>
+      </div>
+      <div class="strap"><i></i></div>
+    </div>
+    <div class="tools">
+      <button class="link" id="seedBtn">샘플 데이터 불러오기</button>
+      <button class="link" id="resetBtn">초기화</button>
+    </div>
+  </main>
+
+  <div class="sheet-host" id="sheetHost" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

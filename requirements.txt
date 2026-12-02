@@ -1,0 +1,9 @@
+starlette
+uvicorn
+python-multipart
+python-dotenv
+openai
+Pillow
+reportlab
+pytest
+wxPython

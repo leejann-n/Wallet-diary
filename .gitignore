@@ -1,0 +1,7 @@
+.env
+data/
+mock_data/
+__pycache__/
+*.pyc
+.playwright-mcp/
+*.log

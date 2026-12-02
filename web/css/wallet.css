@@ -1,0 +1,40 @@
+.stage { height:100%; display:grid; place-items:center; align-content:center; gap:18px; padding:20px; }
+.hint { margin:0; color:var(--soft); transition:opacity .3s; }
+.stage.is-open .hint { opacity:0; }
+.tools { display:flex; gap:6px; }
+
+/* 지갑: 뒤판 / 카드 / 앞판(주머니) / 끈 */
+.wallet { --w:460px; --h:290px; position:relative; width:var(--w); height:var(--h); margin-top:150px; outline-offset:12px; }
+.wallet-back { position:absolute; inset:0; border-radius:22px;
+  background:linear-gradient(160deg, var(--leather-l), var(--leather) 45%, var(--leather-d));
+  box-shadow:0 26px 34px -14px rgba(40,25,15,.55), 0 2px 0 var(--leather-d); }
+.cards { list-style:none; margin:0; padding:0; position:absolute; left:0; right:0; bottom:120px; height:0; }
+.card { position:absolute; left:50%; bottom:0; width:216px; height:136px; margin-left:-108px; padding:0; border:0; border-radius:12px;
+  transform-origin:50% 140%; transform:translateY(70px) rotate(0deg); opacity:.001; pointer-events:none;
+  color:#fff; text-align:left; box-shadow:0 8px 16px -6px rgba(0,0,0,.4);
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.1) calc(var(--i) * 70ms), opacity .2s calc(var(--i) * 70ms); }
+.wallet.open .card, .wallet.peek .card { opacity:1; pointer-events:auto;
+  transform:translateY(calc(-120px - var(--lift, 0px))) rotate(calc((var(--i) - 2.5) * 15deg)); }
+.wallet.open .card:hover, .card:focus-visible { --lift:16px; z-index:5; }
+.wallet-front { position:absolute; left:0; right:0; bottom:0; height:170px; border-radius:6px 6px 22px 22px; z-index:6; pointer-events:none;
+  background:linear-gradient(180deg, var(--leather-l), var(--leather)); box-shadow:0 -6px 12px -6px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18); }
+.stitch { position:absolute; inset:9px; border:2px dashed var(--thread); border-radius:4px 4px 15px 15px; opacity:.75; }
+.engrave { position:absolute; left:0; right:0; bottom:26px; display:grid; justify-items:center; gap:2px; color:rgba(40,18,6,.78);
+  text-shadow:0 1px 0 rgba(255,235,205,.35); }
+.engrave-label { font-size:12px; letter-spacing:.5px; }
+.engrave-value { font-size:22px; font-weight:700; letter-spacing:.5px; font-variant-numeric:tabular-nums; }
+.strap { position:absolute; right:48px; bottom:150px; width:34px; height:84px; z-index:7; pointer-events:none;
+  background:linear-gradient(90deg, var(--leather-d), var(--leather)); border-radius:4px 4px 17px 17px; box-shadow:0 3px 6px rgba(0,0,0,.35); }
+.strap i { position:absolute; left:50%; bottom:12px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--thread); box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+
+/* 카드 앞면 */
+.card .chip { position:absolute; left:16px; top:22px; width:34px; height:26px; border-radius:5px;
+  background:linear-gradient(135deg,#F1D68A,#C99A3B); box-shadow:inset 0 0 0 1px rgba(0,0,0,.2); }
+.card .chip::after { content:""; position:absolute; inset:5px 7px; border:1px solid rgba(0,0,0,.25); border-radius:3px; }
+.card .logo { position:absolute; right:14px; top:14px; width:34px; height:34px; opacity:.92; }
+.card .name { position:absolute; left:16px; bottom:30px; font-size:17px; font-weight:700; letter-spacing:-.3px; }
+.card .sub { position:absolute; left:16px; bottom:12px; font-size:11px; opacity:.8; }
+.card .shine { position:absolute; inset:0; border-radius:12px; background:linear-gradient(120deg, rgba(255,255,255,.22), transparent 45%); pointer-events:none; }
+
+@media (max-width:560px) { .wallet { --w:340px; --h:230px; margin-top:150px; } .card { width:180px; height:114px; margin-left:-90px; } }
+.cards li { display:contents; }
