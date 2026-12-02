@@ -52,7 +52,8 @@ export function initWallet(ctx) {
     list.querySelectorAll('.card').forEach(b => { b.tabIndex = on ? 0 : -1; });
     if (on) { settleTimer = setTimeout(() => scene.classList.add('settled'), 1200); memo.classList.add('gone'); try { localStorage.setItem(SEEN, '1'); } catch {} }
   };
-  const scheduleClose = ms => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!openSheetId) setOpen(false); }, ms); };
+  let holding = false;   // 안쪽 물건의 대화창이 떠 있는 동안에는 지갑을 닫지 않는다
+  const scheduleClose = ms => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!openSheetId && !holding) setOpen(false); }, ms); };
 
   // 마우스: 올리면 열리고, 벗어나면 잠깐 뒤에 닫힌다(실수로 닫히지 않게). 터치: 탭으로 열고 닫는다. 키보드: Enter.
   wallet.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !openSheetId) { clearTimeout(closeTimer); setOpen(true); } });
@@ -176,5 +177,6 @@ export function initWallet(ctx) {
     const wait = setInterval(() => { if (!busy) { clearInterval(wait); closeCard(); } }, 50);
   }
   ctx.open = switchTo;
+  ctx.hold = on => { holding = on; if (!on && isOpen && !openSheetId && !wallet.matches(':hover')) scheduleClose(700); };
   return { openCardById, switchTo };
 }

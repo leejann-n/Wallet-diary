@@ -6,10 +6,13 @@ import { daysIn, pad, todayStr, ymAdd, ymOf, thisYm } from './util.js';
 
 const KEY = 'wallet.v1';
 const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false,
-  budget: 0, goals: [], subChecks: {}, shop: [], pledges: {} });   // shop: 살 것 목록 [{id,name,amount,done,txId}] / pledges: 이번 달 다짐 { 'YYYY-MM': 글 } / budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
+  budget: 0, goals: [], subChecks: {}, shop: [], pledges: {}, profile: { name: '', since: todayStr() } });   // profile: 회원증 { name, since } / shop: 살 것 목록 [{id,name,amount,done,txId}] / pledges: 이번 달 다짐 { 'YYYY-MM': 글 } / budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
 
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch { /* 깨진 데이터는 새로 시작 */ }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v === 1) { const st = { ...fresh(), ...s }; if (!st.profile || !st.profile.since) st.profile = { name: '', ...st.profile, since: todayStr() }; return st; }
+  } catch { /* 깨진 데이터는 새로 시작 */ }
   return fresh();
 }
 
@@ -96,10 +99,15 @@ export const store = {
   setPledge(ym, text) { if (text) state.pledges[ym] = String(text).slice(0, 2000); else delete state.pledges[ym]; save(); },
   pledgeArchive(ym = thisYm()) { return Object.keys(state.pledges).filter(k => k < ym && state.pledges[k].trim()).sort().reverse().map(k => ({ ym: k, text: state.pledges[k] })); },
 
+  // 회원증 / 목표 사진
+  profile() { const first = state.txs.reduce((m, t) => (t.date < m ? t.date : m), state.profile.since); return { name: state.profile.name || '', since: first }; },
+  setName(n) { state.profile.name = String(n || '').trim().slice(0, 20); save(); },
+  setGoalPhoto(id, url) { const g = state.goals.find(x => x.id === id); if (g) { if (url) g.photo = url; else delete g.photo; save(); } },
+
   isSample() { return state.sample; },
   replaceAll(data) {
     const keep = { shop: state.shop.length ? state.shop : (data.shop || []), pledges: Object.keys(state.pledges).length ? state.pledges : (data.pledges || {}) };   // 직접 쓴 메모는 샘플로 덮지 않는다
-    state = { ...fresh(), ...data, ...keep, v: 1 }; save(); this.ensureRecurring();
+    state = { ...fresh(), ...data, ...keep, profile: state.profile, v: 1 }; save(); this.ensureRecurring();
   },
   reset() { state = fresh(); save(); },
 };

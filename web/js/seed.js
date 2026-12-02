@@ -51,6 +51,12 @@ export function makeSample(today = todayStr()) {
   // 약 12%는 감정 태그 없음
   txs.forEach(t => { if (t.type === '지출' && p(.12)) t.mood = '없음'; });
 
+  // 현금: 지난달에 용돈 8만원을 현금으로 받고 소액을 현금으로 썼다(지갑 속 지폐 장수 계산용). 난수를 쓰지 않아 위의 샘플은 그대로다.
+  const cm = ymAdd(startYm, 1);
+  [[cm + '-05', { type: '수입', category: '용돈', store: '명절 용돈(현금)', amount: 80000 }], [cm + '-12', { category: '식비', store: '포장마차 떡볶이', amount: 12000 }],
+    [cm + '-19', { category: '쇼핑', store: '동네 꽃집', amount: 14500 }], [cm + '-23', { category: '교통', store: '택시', amount: 5500 }]]
+    .forEach(([date, o], i) => txs.push({ id: 'sc' + (i + 1), date, time: '', memo: '', fixed: false, mood: '없음', type: '지출', payment: 'cash', ...o }));
+
   const recurring = [
     ['월세', 450000, '주거/통신', 1, 'bank'], ['통신비', 55000, '주거/통신', 10, SH],
     ['넷플릭스', 13500, '구독', 5, SH], ['유튜브 프리미엄', 14900, '구독', 12, SH], ['쿠팡와우', 7890, '구독', 18, SH],

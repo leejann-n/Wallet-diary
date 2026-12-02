@@ -1,0 +1,136 @@
+/* ───────── 열린 지갑 속 내용물 ─────────
+   왼쪽 안감: 주머니에서 지폐와 영수증이 삐져나오고(주머니 뒤 z=2), 주머니 앞판에 사진창·회원증·도장 쿠폰·동전 지퍼가 달린다(앞 z=5).
+   모든 글자 크기는 묶음(.g)의 너비 기준(cqw)이라 지갑 크기가 달라져도 같은 모습이다. */
+
+.inside { position:absolute; left:0; top:0; width:var(--W); height:100%; pointer-events:none; }
+.g { position:absolute; container-type:inline-size; border:0; background:none; padding:0; margin:0; text-align:left; color:inherit; font:inherit; cursor:pointer;
+  opacity:0; pointer-events:none; transition:opacity .2s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.scene.open .g { opacity:1; pointer-events:auto; transition:opacity .4s .95s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.g:focus-visible, .rc:focus-visible { outline:3px solid #F6D98A; outline-offset:3px; border-radius:6px; }
+.g-bills, .g-rcs { z-index:2; } .g-win, .g-id, .g-cpn, .g-zip { z-index:5; }
+.g-rcs { pointer-events:none !important; } .scene.open .g-rcs .rc { pointer-events:auto; }
+
+/* 지폐: 오리지널 도안(색과 기하 무늬만, 인물·기관 표기 없음) */
+.g-bills { left:3%; top:11%; width:36%; height:34%; }
+.bill { position:absolute; left:calc(var(--i) * 7cqw); top:calc(7cqw + var(--i) * 4.6cqw); width:82cqw; aspect-ratio:2.2; border-radius:1.6cqw; transform:rotate(calc(-7deg + var(--i) * 5deg));
+  box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.5), inset 0 0 0 .7cqw rgba(255,255,255,.4); overflow:hidden; font-style:normal; transition:transform .25s; }
+.g-bills:hover .bill, .g-bills:focus-visible .bill { transform:translateY(-4cqw) rotate(calc(-9deg + var(--i) * 6deg)); }
+.bill::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 .5cqw, transparent .5cqw 2.4cqw); }
+.bill u { position:absolute; right:7cqw; top:50%; width:28cqw; height:28cqw; margin-top:-14cqw; border-radius:50%; text-decoration:none;
+  background:repeating-radial-gradient(circle, rgba(255,255,255,.55) 0 .6cqw, transparent .6cqw 2.2cqw); box-shadow:0 0 0 1cqw rgba(255,255,255,.35); }
+.bill b { position:absolute; left:4.5cqw; top:2.5cqw; font:700 12cqw/1 var(--f-num); font-variant-numeric:lining-nums tabular-nums; letter-spacing:0; }
+.bill em { position:absolute; left:4.5cqw; bottom:2.5cqw; font:600 6cqw/1 var(--f-serif); font-style:normal; letter-spacing:.05em; }
+.bill s { position:absolute; right:2cqw; bottom:2cqw; padding:.8cqw 2.4cqw; border-radius:99px; background:rgba(20,10,4,.78); color:#fff; font:700 7cqw/1.3 var(--f-num); text-decoration:none; }
+.b10000 { background:linear-gradient(135deg,#6FAF93,#A2D3BB 48%,#5E9C82); color:#1D4A39; }
+.b5000 { background:linear-gradient(135deg,#E0B26C,#F4D59E 48%,#C99447); color:#5A3B0C; }
+.b1000 { background:linear-gradient(135deg,#86A9CC,#B9D0E6 48%,#7898BC); color:#1F3B5C; }
+.bill.ghost { background:transparent; border:.8cqw dashed rgba(255,255,255,.28); box-shadow:none; color:rgba(255,255,255,.45); display:grid; place-items:center; transform:rotate(-3deg); }
+.bill.ghost::before { display:none; } .bill.ghost em { position:static; font-size:8cqw; }
+
+/* 삐져나온 영수증(최근 거래) */
+.g-rcs { left:38.5%; top:8%; width:19%; height:38%; }
+.rc { position:absolute; z-index:calc(5 - var(--i)); left:calc(var(--i) * 25cqw); top:calc(var(--i) * 3cqw); width:56cqw; height:124cqw; padding:7cqw 5cqw 0; border:0; background:#FCF9F0; text-align:left; font:inherit; color:#2B2620; cursor:pointer;
+  transform:rotate(calc(-6deg + var(--i) * 6deg)); transform-origin:50% 100%; box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.45); transition:transform .22s cubic-bezier(.2,.8,.2,1);
+  background-image:repeating-linear-gradient(180deg, transparent 0 7.4cqw, rgba(120,100,70,.18) 7.4cqw 7.9cqw); }
+.rc:hover, .rc:focus-visible { transform:translateY(-9cqw) rotate(calc(-6deg + var(--i) * 6deg)); z-index:3; }
+.rc i { display:block; font:600 9.5cqw/1.2 var(--f-body); font-style:normal; letter-spacing:-.03em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rc b { display:block; margin-top:2cqw; font:700 11.5cqw/1 var(--f-num); font-variant-numeric:lining-nums tabular-nums; letter-spacing:0; }
+.rc.ghost { background:transparent; border:.8cqw dashed rgba(255,255,255,.28); box-shadow:none; color:rgba(255,255,255,.5); pointer-events:none; }
+.rc.ghost i { font-size:8cqw; white-space:normal; }
+
+/* 투명 사진창(저축 목표) */
+.g-win { left:5.5%; top:46%; width:31%; height:27%; }
+.win { position:absolute; inset:0; width:100%; padding:3.2cqw; border:0; border-radius:3cqw; cursor:pointer; background:linear-gradient(160deg,#4A2420,#2A1410); box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.55), inset 0 .5cqw 0 rgba(255,200,160,.25); display:block; }
+.win-in { position:absolute; inset:3.2cqw; border-radius:1.6cqw; overflow:hidden; background:#FFF8E6 center/cover no-repeat; display:grid; place-items:center; color:#3E2C0E; }
+.win-in .ring { width:38cqw; height:38cqw; margin-top:-5cqw; }
+.win-in.empty { color:#8A7B5C; text-align:center; } .win-in.empty em { font:500 8.4cqw/1.4 var(--f-hand); font-style:normal; }
+.win-in .cap { position:absolute; left:0; right:0; bottom:4.6cqw; display:flex; justify-content:space-between; align-items:baseline; gap:2cqw; padding:0 3.5cqw; }
+.win-in.has .cap { bottom:0; padding:7cqw 3.5cqw 5.6cqw; color:#fff; background:linear-gradient(0deg, rgba(0,0,0,.62), transparent); text-shadow:0 1px 2px rgba(0,0,0,.6); }
+.win-in .cap b { font:700 8cqw/1.2 var(--f-serif); letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.win-in .cap i { font:700 9.4cqw/1 var(--f-num); font-style:normal; letter-spacing:0; font-variant-numeric:lining-nums tabular-nums; }
+.win-in .pg { position:absolute; left:0; right:0; bottom:0; height:3cqw; background:rgba(0,0,0,.15); } .win-in .pg u { display:block; height:100%; background:#B8322A; }
+.vinyl { position:absolute; inset:3.2cqw; border-radius:1.6cqw; pointer-events:none; box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.5);
+  background:linear-gradient(125deg, rgba(255,255,255,.5) 0, rgba(255,255,255,.08) 24%, transparent 34%, rgba(255,255,255,.22) 62%, transparent 72%); }
+.win-up { position:absolute; right:5.5cqw; top:5.5cqw; z-index:2; width:13cqw; height:13cqw; min-width:22px; min-height:22px; padding:0; border:0; border-radius:50%; display:grid; place-items:center; cursor:pointer;
+  background:rgba(20,10,4,.72); color:#fff; opacity:0; transition:opacity .15s; }
+.win-up svg { width:62%; height:62%; } .win-up[hidden] { display:none; }
+.g-win:hover .win-up, .g-win:focus-within .win-up { opacity:1; }
+
+/* 가계부 회원증 */
+.g-id { left:38.5%; top:46%; width:29%; height:27%; }
+.g-id .fc { border-radius:3cqw; padding:5cqw 6cqw; display:flex; flex-direction:column; justify-content:space-between; color:#2B2620; box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.55);
+  background:linear-gradient(180deg, #2F6B5C 0 22cqw, #FBF7EA 22cqw); border-top:0; }
+.g .fc { position:absolute; inset:0; transition:transform .25s cubic-bezier(.2,.8,.2,1); }
+.g-id:hover .fc, .g-id:focus-visible .fc { transform:translateY(-3cqw) rotate(-1deg); }
+.idc-top { display:flex; justify-content:space-between; align-items:center; color:#E9F4EF; } .idc-top em { font:600 6cqw/1 var(--f-serif); font-style:normal; letter-spacing:.2em; }
+.idc-top u { width:12cqw; height:9cqw; border-radius:1.6cqw; background:linear-gradient(135deg,#F6E0A0,#C99A3B 55%,#E6C46F); box-shadow:inset 0 0 0 .4cqw rgba(0,0,0,.25); text-decoration:none; }
+.idc-name { margin-top:5cqw; font:800 11.5cqw/1.2 var(--f-serif); letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.idc-name.blank { font:400 12cqw/1.2 var(--f-hand); color:#9A8A68; }
+.idc-meta { font:500 6.4cqw/1.3 var(--f-body); color:#6B6052; font-variant-numeric:tabular-nums; }
+.idc-title { font:700 6.8cqw/1.3 var(--f-serif); color:#2F6B5C; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .idc-title.blank { font-weight:500; color:#9A8A68; }
+
+/* 도장 쿠폰(무지출 챌린지 미니) */
+.g-cpn { left:70%; top:46%; width:24.5%; height:27%; }
+.g-cpn .fc { padding:5cqw 6cqw; border-radius:2cqw; display:flex; flex-direction:column; justify-content:space-between; color:#5A3B1C;
+  background:#EBD7AA; box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.55); background-image:radial-gradient(circle at 0 50%, #2A1410 0 3cqw, transparent 3.2cqw), radial-gradient(circle at 100% 50%, #2A1410 0 3cqw, transparent 3.2cqw); }
+.g-cpn:hover .fc, .g-cpn:focus-visible .fc { transform:translateY(-3cqw) rotate(1.2deg); }
+.cpn-t { font:700 8.4cqw/1.2 var(--f-serif); letter-spacing:-.01em; text-align:center; }
+.cpn-g { display:grid; grid-template-columns:repeat(5, 1fr); gap:3cqw 3.4cqw; padding:0 2cqw; }
+.cpn-g u { aspect-ratio:1; border-radius:50%; text-decoration:none; border:.7cqw dashed rgba(90,59,28,.45); }
+.cpn-g u.st { border:0; background:radial-gradient(circle, #FBF1D6 0 28%, transparent 30%), conic-gradient(#C9372C, #E25A4D, #C9372C); box-shadow:inset 0 0 0 .5cqw rgba(120,20,10,.35); transform:rotate(-8deg); }
+.cpn-g u.sp { border:0; background:rgba(90,59,28,.14); } .cpn-g u.td { outline:.8cqw solid #B7793E; outline-offset:.6cqw; }
+.cpn-n { font:600 7.4cqw/1.2 var(--f-body); font-style:normal; text-align:center; }
+
+/* 동전 지갑 지퍼 */
+.g-zip { left:5.5%; top:79%; width:89%; height:11%; }
+.zip-line { position:absolute; left:0; right:0; top:50%; height:3.2cqw; margin-top:-1.6cqw; border-radius:99px; background:repeating-linear-gradient(90deg,#D0D3D6 0 .9cqw,#6B7076 .9cqw 1.6cqw); box-shadow:0 .5cqw 1cqw rgba(0,0,0,.5); }
+.zip-gap { position:absolute; left:calc(4% + 8cqw); top:50%; width:0; height:4.6cqw; margin-top:-2.3cqw; border-radius:99px; background:linear-gradient(180deg,#0E0504,#2A1410); box-shadow:inset 0 .4cqw .8cqw rgba(0,0,0,.8); transition:width .5s cubic-bezier(.4,.05,.2,1); }
+.g-zip.open .zip-gap { width:calc(82% - 8cqw); }
+.zip-pull { position:absolute; left:4%; top:50%; width:7.4cqw; height:5.4cqw; margin-top:-2.7cqw; border-radius:1.4cqw; background:linear-gradient(135deg,#F6E0A0,#B88A2E); box-shadow:0 .5cqw 1cqw rgba(0,0,0,.55); transition:left .5s cubic-bezier(.4,.05,.2,1); }
+.zip-pull::after { content:""; position:absolute; left:50%; top:100%; width:2.4cqw; height:5cqw; margin-left:-1.2cqw; border-radius:0 0 1.2cqw 1.2cqw; background:linear-gradient(90deg,#E6BD72,#9B7226); }
+.g-zip.open .zip-pull { left:86%; }
+.g-zip em { position:absolute; right:1cqw; top:50%; transform:translateY(-50%); font:600 3.6cqw/1 var(--f-serif); font-style:normal; letter-spacing:.25em; color:rgba(240,200,140,.6); text-shadow:0 1px 0 rgba(0,0,0,.6); }
+.g-zip:hover .zip-pull { filter:brightness(1.15); }
+
+/* 쏟아진 동전 + 안내 쪽지 */
+.coin2 { position:absolute; z-index:6; width:calc(var(--W) * .075); height:calc(var(--W) * .075); border-radius:50%; pointer-events:none; box-shadow:0 3px 4px rgba(40,20,5,.5); outline:2px solid rgba(255,255,255,.3); outline-offset:-5px; }
+.coin2.gold { background:radial-gradient(circle at 34% 28%, #fff7d6, #d9b24d 55%, #98741f); }
+.coin2.silver { background:radial-gradient(circle at 34% 28%, #fbfbf9, #c3c5c7 52%, #8c8e92); }
+.coin2.bronze { background:radial-gradient(circle at 34% 28%, #f3c9a0, #b9733f 55%, #7b4521); }
+.coin-note { display:block; position:absolute; z-index:6; left:2%; top:calc(100% + 92px); width:200px; margin:0; padding:8px 12px 10px; transform:rotate(-2deg); background:#FFF7D6; color:#3E3118; font:400 19px/1.25 var(--f-hand); box-shadow:0 6px 8px -4px rgba(40,20,5,.5); pointer-events:none; }
+.coin-note b { font:700 18px/1 var(--f-num); letter-spacing:0; } .coin-note small { display:block; margin-top:2px; font:500 11.5px/1.4 var(--f-body); color:#7A6A48; }
+
+/* 말풍선 / 대화창 */
+.itip { position:fixed; z-index:70; max-width:260px; padding:9px 13px; border-radius:8px; pointer-events:none; background:#2A1410; color:#F3E3C3; font:500 13px/1.5 var(--f-body); letter-spacing:-.01em;
+  box-shadow:0 10px 18px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(230,189,114,.4); }
+.itip b { font-weight:700; color:#fff; } .itip small { color:#E6BD72; font-size:12px; }
+.pop-host { position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:20px; background:radial-gradient(120% 100% at 50% 40%, rgba(60,36,16,.45), rgba(24,12,4,.72)); backdrop-filter:blur(2px); }
+.pop { width:min(380px, 100%); padding:26px 26px 20px; border-radius:6px; color:#3A2F1C; background:#FBF6E6; box-shadow:0 40px 60px -20px rgba(20,8,0,.75), 0 0 0 1px rgba(0,0,0,.18); }
+.pop h3 { margin:0 0 14px; font:800 20px/1.3 var(--f-serif); letter-spacing:-.02em; }
+.pop label { display:grid; gap:6px; font:600 13px/1.4 var(--f-body); color:#6B5A3C; }
+.pop input { height:40px; padding:0 12px; border:1px solid rgba(60,40,20,.35); border-radius:3px; background:#FFFDF6; font:500 16px/1 var(--f-body); color:#2B2620; }
+.pop input:focus-visible, .pop button:focus-visible { outline:2px solid #4E2420; outline-offset:2px; }
+.pop dl { display:grid; grid-template-columns:78px 1fr; gap:8px 12px; margin:14px 0 4px; font:500 14px/1.5 var(--f-body); }
+.pop dt { color:#7A6A48; } .pop dd { margin:0; } .pop dd.amt { font:700 22px/1.1 var(--f-num); letter-spacing:0; font-variant-numeric:lining-nums tabular-nums; }
+.pop-row { display:flex; gap:8px; margin-top:18px; }
+.pop-row button { height:38px; padding:0 18px; border:1.5px solid #6B5A3C; border-radius:4px; background:rgba(255,255,255,.6); font:600 14px/1 var(--f-body); color:#3A2F1C; }
+.pop-row .pop-go { background:linear-gradient(180deg,#6A302A,#4E2420); border-color:#2e130f; color:#F3E3C3; }
+
+/* 좁은 화면: 안감이 보이지 않으므로 내용물을 지갑 아래 가로 스크롤 줄로 정리한다 */
+@media (max-width:640px) {
+  .inside { left:50%; top:calc(100% + 18px); width:100vw; height:auto; margin-left:-50vw; padding:10px 22px 14px; display:flex; align-items:flex-end; gap:12px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; z-index:6; scroll-snap-type:x proximity; }
+  .inside::-webkit-scrollbar { display:none; }
+  .inside .g { position:relative; left:auto; top:auto; flex:none; z-index:auto; scroll-snap-align:center; height:104px; }
+  .g-bills { width:150px; } .g-rcs { width:92px; overflow:hidden; } .g-win { width:158px; } .g-id { width:158px; } .g-cpn { width:132px; }
+  .g-bills { overflow:hidden; }
+  .g-zip { width:158px; overflow:hidden; border-radius:10px; background:var(--grain), var(--leather); background-blend-mode:multiply, normal; box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.5); }
+  .g-zip .zip-line { left:6cqw; right:6cqw; } .g-zip em { display:none; }
+  .g-zip .coin-note { left:6cqw; right:6cqw; top:auto; bottom:6px; width:auto; padding:3px 6px; font-size:15px; line-height:1.2; white-space:nowrap; text-align:center; transform:none; }
+  .g-zip .coin-note small { display:none; }
+  .win-up { opacity:.9; }
+  .coin-note { top:auto; }
+}
+@media (prefers-reduced-motion:reduce) { .g, .scene.open .g, .zip-gap, .zip-pull, .bill, .rc { transition:none; } }
+.cpn-g { flex:none; align-content:start; }
+.cpn-g u { display:block; width:100%; min-width:0; height:auto; }
+.cpn-t, .cpn-n { flex:none; }

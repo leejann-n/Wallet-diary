@@ -112,6 +112,8 @@
   .pad { width:150px; min-height:132px; padding:26px 10px 8px 20px; }
   .pad li { height:24px; line-height:24px; font-size:18px; } .pad .hand { line-height:24px; -webkit-line-clamp:4; }
   .desk { padding-bottom:290px; }
+  .pads { transition:opacity .25s; }
+  .scene.open ~ .pads { opacity:0; pointer-events:none; }   /* 지갑이 열리면 같은 자리를 지갑 속 내용물 줄이 쓴다 */
   .pad-big { padding:30px 18px 18px 38px; }
   .add { grid-template-columns:1fr 1fr; } .add button { grid-column:1 / -1; }
   .shop > li { grid-template-columns:26px 1fr auto; } .shop .tools { grid-column:2 / -1; opacity:1; }

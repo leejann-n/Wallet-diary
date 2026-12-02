@@ -1,5 +1,6 @@
 import { initWallet } from './wallet.js';
 import { initNotes } from './notes.js';
+import { initInside } from './inside.js';
 import { store } from './store.js';
 import { makeSample } from './seed.js';
 import { monthTotals } from './stats.js';
@@ -10,6 +11,7 @@ const ctx = {
 };
 const wallet = initWallet(ctx);
 initNotes();
+initInside(ctx);
 
 // 지갑 겉면의 잔액(가죽에 각인된 느낌)
 function paintBalance() {
