@@ -2,22 +2,18 @@ import { mountReport } from './report.js';
 import { mountChallenge } from './challenge.js';
 import { mountSaving } from './saving.js';
 import { mountSubs } from './subs.js';
+import { mountCalendar } from './calendar.js';
+import { mountScan } from './scan.js';
 // 카드 6장의 정의. mount(body, ctx)가 펼쳐진 화면의 내용을 채운다.
 const G = d => `<svg class="logo" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-
-function soon(title, line) {
-  return body => {
-    body.innerHTML = `<div class="empty-card"><b>${title}</b><span>${line}</span></div>`;
-  };
-}
 
 export const CARDS = [
   { id: 'calendar', title: '가계부 달력', sub: '수입과 지출을 한눈에', color: '#2E7D5B',
     logo: G('<rect x="5" y="8" width="24" height="21" rx="3"/><path d="M5 14h24M11 5v6M23 5v6M11 20h3M17 20h3M11 25h3"/>'),
-    mount: soon('가계부 달력', '준비 중입니다.') },
+    mount: mountCalendar },
   { id: 'scan', title: '영수증 스캔', sub: '사진으로 바로 기록', color: '#27407A',
     logo: G('<path d="M6 11V8a2 2 0 0 1 2-2h3M23 6h3a2 2 0 0 1 2 2v3M28 23v3a2 2 0 0 1-2 2h-3M11 28H8a2 2 0 0 1-2-2v-3M6 17h22"/>'),
-    mount: soon('영수증 스캔', '준비 중입니다.') },
+    mount: mountScan },
   { id: 'report', title: '이달의 리포트', sub: '어디에 썼는지 돌아보기', color: '#7A3E8E',
     logo: G('<path d="M6 28V6M6 28h22"/><rect x="11" y="16" width="4" height="9"/><rect x="18" y="11" width="4" height="14"/><rect x="25" y="19" width="3" height="6"/>'),
     mount: mountReport },

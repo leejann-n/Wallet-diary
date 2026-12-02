@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 
 export function initWallet(ctx) {
   const wallet = $('#wallet'), list = $('#cards'), stage = document.querySelector('.stage'), host = $('#sheetHost');
-  let busy = false, openSheetId = null;
+  let busy = false, openSheetId = null, pendingParams = null, afterClose = null;
 
   CARDS.forEach((c, i) => {
     const li = document.createElement('li');
@@ -46,6 +46,7 @@ export function initWallet(ctx) {
     sheet.innerHTML = `<header class="sheet-head"><h2>${c.title}</h2><button type="button" id="sheetClose">닫기</button></header><div class="sheet-body"></div>`;
     host.appendChild(sheet);
     const body = sheet.querySelector('.sheet-body');
+    ctx.params = pendingParams || {}; pendingParams = null;   // 다른 카드에서 넘어온 값(예: 달력에서 열 날짜)
     c.mount(body, ctx);
 
     const from = btn.getBoundingClientRect(), to = sheet.getBoundingClientRect();
@@ -66,11 +67,23 @@ export function initWallet(ctx) {
         openSheetId = null; busy = false; closeFn = null;
         setOpen(false);                       // 카드가 지갑 속으로 쏙 들어간다
         ctx.onClose && ctx.onClose(c.id);
+        const next = afterClose; afterClose = null; if (next) next();
       }, 460);
     };
     sheet.querySelector('#sheetClose').onclick = closeCard;
   }
   function closeCard() { closeFn && closeFn(); }
 
-  return { setOpen, openCardById: id => { const c = CARDS.find(x => x.id === id); const b = list.querySelector(`[data-id=${id}]`); setOpen(true); setTimeout(() => openCard(c, b), 550); } };
+  function openCardById(id, params) {
+    const c = CARDS.find(x => x.id === id), b = list.querySelector(`[data-id=${id}]`);
+    pendingParams = params || null; setOpen(true); setTimeout(() => openCard(c, b), 550);
+  }
+  // 열려 있는 카드를 닫고(지갑으로 들어갔다가) 다른 카드를 연다. 예: 영수증 스캔 -> 달력
+  function switchTo(id, params) {
+    if (!openSheetId) return openCardById(id, params);
+    afterClose = () => openCardById(id, params);
+    const wait = setInterval(() => { if (!busy) { clearInterval(wait); closeCard(); } }, 50);
+  }
+  ctx.open = switchTo;
+  return { setOpen, openCardById, switchTo };
 }

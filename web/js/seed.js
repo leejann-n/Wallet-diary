@@ -18,7 +18,7 @@ export function makeSample(today = todayStr()) {
   const startYm = ymAdd(ymOf(today), -2);
   for (let d = parseYmd(startYm + '-01'); ymd(d) <= today; d.setDate(d.getDate() + 1)) {
     const date = ymd(d), dow = d.getDay(), dom = d.getDate(), wk = dow >= 1 && dow <= 5;
-    if (dom === 25) add(date, { type: '수입', amount: 3200000, category: '월급', store: '(주)한빛소프트', payment: 'bank' });
+    if (dom === 1) add(date, { type: '수입', amount: 3200000, category: '월급', store: '(주)한빛소프트', payment: 'bank' });
     if (dom === 14 && p(.6)) add(date, { type: '수입', amount: 100000, category: '용돈', store: '부모님', payment: 'bank' });
     // 무지출 데이: 주말 38%, 평일 6%는 아무것도 쓰지 않는다
     const gap = Math.round((parseYmd(today) - d) / 86400000);
