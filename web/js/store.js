@@ -5,10 +5,11 @@ import { DEFAULT_CARDS } from './constants.js';
 import { daysIn, pad, todayStr, ymAdd, ymOf, thisYm } from './util.js';
 
 const KEY = 'wallet.v1';
-const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false });
+const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false,
+  budget: 0, goals: [], subChecks: {} });   // budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
 
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch { /* 깨진 데이터는 새로 시작 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch { /* 깨진 데이터는 새로 시작 */ }
   return fresh();
 }
 
@@ -59,6 +60,22 @@ export const store = {
       }
     }
     if (changed) save();
+  },
+
+  // 저축 목표 / 월 예산
+  budget() { return state.budget || 0; },
+  setBudget(n) { state.budget = Math.max(0, Math.round(Number(n) || 0)); save(); },
+  goals() { return state.goals; },
+  addGoal(g) { const x = { id: 'g' + newId(), deposits: [], auto: true, celebrated: false, start: todayStr(), ...g, amount: Math.round(Number(g.amount) || 0) }; state.goals.push(x); save(); return x; },
+  addDeposit(id, amount, date = todayStr()) { const g = state.goals.find(x => x.id === id); if (!g) return; g.deposits.push({ date, amount: Math.round(Number(amount) || 0) }); save(); },
+  markCelebrated(id) { const g = state.goals.find(x => x.id === id); if (g && !g.celebrated) { g.celebrated = true; save(); } },
+
+  // 구독 사용 체크
+  subUsed(id, ym) { return (state.subChecks[id] || []).includes(ym); },
+  toggleSubUsed(id, ym) {
+    const a = state.subChecks[id] || (state.subChecks[id] = []);
+    const i = a.indexOf(ym); if (i >= 0) a.splice(i, 1); else a.push(ym);
+    save();
   },
 
   isSample() { return state.sample; },

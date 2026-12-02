@@ -21,6 +21,9 @@ export function makeSample(today = todayStr()) {
     if (dom === 25) add(date, { type: '수입', amount: 3200000, category: '월급', store: '(주)한빛소프트', payment: 'bank' });
     if (dom === 14 && p(.6)) add(date, { type: '수입', amount: 100000, category: '용돈', store: '부모님', payment: 'bank' });
     // 무지출 데이: 주말 38%, 평일 6%는 아무것도 쓰지 않는다
+    const gap = Math.round((parseYmd(today) - d) / 86400000);
+    const runMid = d.getMonth() === parseYmd(today).getMonth() - 1 + (parseYmd(today).getMonth() === 0 ? 12 : 0) && dom >= 10 && dom <= 17;   // 지난달에 8일 연속 무지출
+    if (gap <= 4 || runMid) continue;                                  // 최근 5일(오늘 포함)은 아직 안 쓴 상태
     if (p(wk ? .06 : .38)) continue;
     const M = w => moodOf(w);
     if (wk) {
@@ -54,5 +57,14 @@ export function makeSample(today = todayStr()) {
     ['헬스장', 50000, '구독', 3, SH], ['멜론', 10900, '구독', 20, SH],
   ].map(([title, amount, category, day, payment], i) => ({ id: 'rs' + i, title, amount, category, day, payment, start: startYm }));
 
-  return { txs, cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring, recDone: [], sample: true };
+  // 구독 사용 체크: 넷플릭스·유튜브는 꾸준히, 쿠팡와우는 최근 두 달만. 헬스장·멜론은 한 번도 안 써서 '용의자'가 된다.
+  const m0 = startYm, m1 = ymAdd(startYm, 1), m2 = ymAdd(startYm, 2);
+  const subChecks = { rs2: [m0, m1, m2], rs3: [m0, m1, m2], rs4: [m1, m2], rs5: [], rs6: [] };
+  const goals = [
+    { id: 'gs1', name: '오사카 여행', dest: '오사카', theme: 'trip', amount: 1500000, auto: true, celebrated: false, start: startYm + '-01',
+      deposits: [{ date: ymAdd(startYm, 1) + '-03', amount: 100000 }, { date: ymAdd(startYm, 2) + '-02', amount: 50000 }] },
+    { id: 'gs2', name: '비상금 통장', theme: 'pig', amount: 1000000, auto: false, celebrated: false, start: startYm + '-01',
+      deposits: [{ date: startYm + '-20', amount: 200000 }, { date: ymAdd(startYm, 1) + '-20', amount: 300000 }, { date: ymAdd(startYm, 2) + '-01', amount: 100000 }] },
+  ];
+  return { txs, cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring, recDone: [], sample: true, budget: 1200000, goals, subChecks };
 }

@@ -72,3 +72,23 @@ export function buildSummary(ym) {
     topStores: topStores(list, 5),
   };
 }
+
+/* ---------- 무지출 ---------- */
+// 지출 0원인 날: 고정지출(월세·구독 등 자동 등록분)은 세지 않는다. 첫 거래 기록일 전과 오늘 이후는 세지 않는다.
+export function noSpend(today) {
+  const all = store.all();
+  if (!all.length) return { days: [], current: 0, best: 0, todaySpent: false, prevStreak: 0, first: '' };
+  const spent = new Set(habit(all).map(t => t.date));
+  const first = all.reduce((m, t) => (t.date < m ? t.date : m), all[0].date);
+  const days = [];
+  for (let d = parseYmd(first); ymdLocal(d) <= today; d.setDate(d.getDate() + 1)) { const date = ymdLocal(d); days.push({ date, none: !spent.has(date) }); }
+  let best = 0, run = 0;
+  days.forEach(x => { run = x.none ? run + 1 : 0; best = Math.max(best, run); });
+  const last = days[days.length - 1], todaySpent = !!last && !last.none;
+  let current = 0;
+  for (let i = days.length - 1; i >= 0 && days[i].none; i--) current++;
+  let prevStreak = 0;           // 오늘 지출로 끊겼을 때, 어제까지 이어지던 기록
+  if (todaySpent) for (let i = days.length - 2; i >= 0 && days[i].none; i--) prevStreak++;
+  return { days, current, best, todaySpent, prevStreak, first };
+}
+const ymdLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
