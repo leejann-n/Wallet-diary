@@ -84,11 +84,19 @@ async def explain(request):
     return JSONResponse(out)
 
 
+class NoCache(StaticFiles):
+    """화면 파일은 항상 최신본을 받도록 한다(고친 뒤에 예전 화면이 남는 것을 막는다)."""
+    def file_response(self, *args, **kwargs):
+        r = super().file_response(*args, **kwargs)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
 app = Starlette(routes=[
     Route("/api/status", status),
     Route("/api/scan", scan, methods=["POST"]),
     Route("/api/insight", explain, methods=["POST"]),
-    Mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web"),
+    Mount("/", NoCache(directory=ROOT / "web", html=True), name="web"),
 ])
 
 
