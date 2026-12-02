@@ -25,3 +25,5 @@
 ## UI Design
 - frontend-design 스킬의 원칙(팔레트, 타이포 위계, 카피, 절제)을 적용한다. 아이콘/그림은 SVG로 직접 그린다.
 - 메인 화면은 원목 책상 위의 반지갑 장면이다(커버가 펼쳐지고 카드가 부채꼴로 나온다). 카드 앞면의 요약 문구는 `web/js/summary.js`가 기존 계산 함수를 읽기만 해서 만든다.
+- 지갑 왼쪽 책상에 메모장 2개가 있다(`web/js/notes.js`, `web/css/notes.css`): '살 것' 체크리스트(체크하면 가계부 지출로 등록할지 묻는다)와 '이번 달 다짐'(월별 자유 메모, 지난 달은 보관함). 데이터는 store의 `shop`, `pledges`.
+- 글꼴 지정은 `web/css/type.css` 한 곳에서 한다(제목 명조 / 숫자 Cormorant / 본문 Pretendard / 메모 나눔손글씨). 글꼴 파일은 `web/fonts/`, 출처는 README.md.

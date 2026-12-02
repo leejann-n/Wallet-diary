@@ -6,7 +6,7 @@ import { daysIn, pad, todayStr, ymAdd, ymOf, thisYm } from './util.js';
 
 const KEY = 'wallet.v1';
 const fresh = () => ({ v: 1, txs: [], cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring: [], recDone: [], sample: false,
-  budget: 0, goals: [], subChecks: {} });   // budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
+  budget: 0, goals: [], subChecks: {}, shop: [], pledges: {} });   // shop: 살 것 목록 [{id,name,amount,done,txId}] / pledges: 이번 달 다짐 { 'YYYY-MM': 글 } / budget: 월 변동지출 예산 / goals: 저축 목표 / subChecks: { 고정지출id: ['YYYY-MM', ...] } 그 달에 썼다고 체크한 구독
 
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch { /* 깨진 데이터는 새로 시작 */ }
@@ -78,8 +78,29 @@ export const store = {
     save();
   },
 
+  // 메모장: 살 것(체크리스트) / 이번 달 다짐(월별 자유 메모 — 달이 바뀌면 지난 달 글은 자연스럽게 보관함이 된다)
+  shopList() { return state.shop; },
+  addShop(name, amount) {
+    const n = String(name || '').trim().slice(0, 60); if (!n) return null;
+    const x = { id: 's' + newId(), name: n, amount: Math.max(0, Math.round(Number(amount) || 0)), done: false, txId: '' };
+    state.shop.push(x); save(); return x;
+  },
+  removeShop(id) { state.shop = state.shop.filter(x => x.id !== id); save(); },
+  moveShop(id, dir) {
+    const i = state.shop.findIndex(x => x.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= state.shop.length) return;
+    [state.shop[i], state.shop[j]] = [state.shop[j], state.shop[i]]; save();
+  },
+  setShopDone(id, done, txId = '') { const x = state.shop.find(y => y.id === id); if (x) { x.done = !!done; x.txId = txId; save(); } },
+  pledge(ym = thisYm()) { return state.pledges[ym] || ''; },
+  setPledge(ym, text) { if (text) state.pledges[ym] = String(text).slice(0, 2000); else delete state.pledges[ym]; save(); },
+  pledgeArchive(ym = thisYm()) { return Object.keys(state.pledges).filter(k => k < ym && state.pledges[k].trim()).sort().reverse().map(k => ({ ym: k, text: state.pledges[k] })); },
+
   isSample() { return state.sample; },
-  replaceAll(data) { state = { ...fresh(), ...data, v: 1 }; save(); this.ensureRecurring(); },
+  replaceAll(data) {
+    const keep = { shop: state.shop.length ? state.shop : (data.shop || []), pledges: Object.keys(state.pledges).length ? state.pledges : (data.pledges || {}) };   // 직접 쓴 메모는 샘플로 덮지 않는다
+    state = { ...fresh(), ...data, ...keep, v: 1 }; save(); this.ensureRecurring();
+  },
   reset() { state = fresh(); save(); },
 };
 

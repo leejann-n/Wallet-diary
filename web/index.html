@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/calendar.css">
 <link rel="stylesheet" href="css/scan.css">
 <link rel="stylesheet" href="css/objects.css">
+<link rel="stylesheet" href="css/notes.css">
 <link rel="stylesheet" href="css/type.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%238B4A2B%27/%3E%3Crect x=%274%27 y=%2711%27 width=%2724%27 height=%2713%27 rx=%273%27 fill=%27%23EBCB8B%27/%3E%3C/svg%3E">
 </head>
@@ -49,6 +50,8 @@
       </div>
     </div>
 
+    <aside class="pads" id="pads" aria-label="메모장"></aside>
+
     <p class="memo" id="memo"><span>마우스를 올려 지갑을 열어보세요</span></p>
 
     <div class="notes">
@@ -58,6 +61,7 @@
   </main>
 
   <div class="sheet-host" id="sheetHost" hidden></div>
+  <div class="pad-host" id="padHost" hidden></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { initWallet } from './wallet.js';
+import { initNotes } from './notes.js';
 import { store } from './store.js';
 import { makeSample } from './seed.js';
 import { monthTotals } from './stats.js';
@@ -8,6 +9,7 @@ const ctx = {
   loadSample() { store.replaceAll(makeSample()); },
 };
 const wallet = initWallet(ctx);
+initNotes();
 
 // 지갑 겉면의 잔액(가죽에 각인된 느낌)
 function paintBalance() {
@@ -21,4 +23,4 @@ $('#seedBtn').onclick = () => {
   if (store.all().length && !store.isSample() && !confirm('지금 기록한 거래가 샘플 데이터로 바뀝니다. 계속할까요?')) return;
   ctx.loadSample();
 };
-$('#resetBtn').onclick = () => { if (confirm('모든 거래를 지울까요? 되돌릴 수 없습니다.')) store.reset(); };
+$('#resetBtn').onclick = () => { if (confirm('모든 거래와 메모를 지울까요? 되돌릴 수 없습니다.')) store.reset(); };

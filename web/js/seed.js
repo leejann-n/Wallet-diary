@@ -66,5 +66,7 @@ export function makeSample(today = todayStr()) {
     { id: 'gs2', name: '비상금 통장', theme: 'pig', amount: 1000000, auto: false, celebrated: false, start: startYm + '-01',
       deposits: [{ date: startYm + '-20', amount: 200000 }, { date: ymAdd(startYm, 1) + '-20', amount: 300000 }, { date: ymAdd(startYm, 2) + '-01', amount: 100000 }] },
   ];
-  return { txs, cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring, recDone: [], sample: true, budget: 1200000, goals, subChecks };
+  const shop = [{ id: 'sh1', name: '샴푸', amount: 9800, done: false, txId: '' }, { id: 'sh2', name: '계란 한 판', amount: 7500, done: false, txId: '' }, { id: 'sh3', name: '건전지', amount: 0, done: false, txId: '' }];
+  const pledges = { [ymAdd(startYm, 2)]: '배달은 주 1회만!\n카페는 텀블러 챙기기' };
+  return { txs, cards: DEFAULT_CARDS.map(c => ({ ...c })), recurring, recDone: [], sample: true, budget: 1200000, goals, subChecks, shop, pledges };
 }

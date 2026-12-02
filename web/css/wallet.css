@@ -13,7 +13,7 @@
 
 /* 소품: 영수증 한 장, 동전 몇 개 */
 .props { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.receipt { position:absolute; left:7%; top:15%; width:112px; padding:14px 12px 20px; background:#FCF9F0; transform:rotate(-10deg);
+.receipt { position:absolute; left:12%; top:6%; width:112px; padding:14px 12px 20px; background:#FCF9F0; transform:rotate(-10deg);
   box-shadow:0 6px 10px -4px rgba(40,20,5,.5), 0 1px 0 rgba(255,255,255,.7) inset;
   clip-path:polygon(0 0,100% 0,100% 96%,92% 100%,84% 96%,76% 100%,68% 96%,60% 100%,52% 96%,44% 100%,36% 96%,28% 100%,20% 96%,12% 100%,4% 96%,0 100%); }
 .receipt i { display:block; height:4px; margin:7px 0; background:#D3CCBA; border-radius:2px; } .receipt i.s { width:55%; }
