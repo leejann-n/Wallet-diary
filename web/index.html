@@ -17,20 +17,15 @@
 </head>
 <body>
   <main class="stage">
-    <p class="hint" id="hint">지갑에 마우스를 올리거나 눌러 보세요</p>
-    <div class="wallet" id="wallet" tabindex="0" role="button" aria-expanded="false" aria-label="지갑 열기">
-      <div class="wallet-back"></div>
-      <ul class="cards" id="cards"></ul>
-      <div class="wallet-front">
-        <div class="stitch"></div>
-        <div class="engrave">
-          <span class="engrave-label">이번 달 잔액</span>
-          <span class="engrave-value" id="balance">-</span>
-        </div>
-      </div>
-      <div class="strap"><i></i></div>
-    </div>
+    <section class="wallet" id="wallet" aria-label="카드 지갑">
+      <header class="plate">
+        <span class="plate-label">이번 달 잔액</span>
+        <strong class="plate-value" id="balance">-</strong>
+      </header>
+      <ul class="slots" id="cards"></ul>
+    </section>
     <div class="tools">
+      <span class="hint">카드를 눌러 열어 보세요</span>
       <button class="link" id="seedBtn">샘플 데이터 불러오기</button>
       <button class="link" id="resetBtn">초기화</button>
     </div>

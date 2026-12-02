@@ -1,41 +1,60 @@
-.stage { height:100%; display:grid; place-items:center; align-content:center; gap:18px; padding:20px; }
-.hint { margin:0; color:var(--soft); transition:opacity .3s; }
-.stage.is-open .hint { opacity:0; }
-.tools { display:flex; gap:6px; }
+/* 카드 지갑: 가죽 몸통 / 이름판(잔액) / 칸마다 카드 한 장(주머니 입구가 카드 아래쪽을 덮는다) */
+.stage { height:100%; overflow:auto; display:grid; justify-items:center; align-content:center; gap:20px; padding:28px 20px; }
+.tools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.hint { color:var(--soft); margin-right:10px; }
 
-/* 지갑: 뒤판 / 카드 / 앞판(주머니) / 끈 */
-.wallet { --w:460px; --h:290px; position:relative; width:var(--w); height:var(--h); margin-top:150px; outline-offset:12px; }
-.wallet-back { position:absolute; inset:0; border-radius:22px;
-  background:linear-gradient(160deg, var(--leather-l), var(--leather) 45%, var(--leather-d));
-  box-shadow:0 26px 34px -14px rgba(40,25,15,.55), 0 2px 0 var(--leather-d); }
-.cards { list-style:none; margin:0; padding:0; position:absolute; left:0; right:0; bottom:120px; height:0; }
-.card { position:absolute; left:50%; bottom:0; width:216px; height:136px; margin-left:-108px; padding:0; border:0; border-radius:12px;
-  transform-origin:50% 140%; transform:translateY(70px) rotate(0deg); opacity:.001; pointer-events:none;
-  color:#fff; text-align:left; box-shadow:0 8px 16px -6px rgba(0,0,0,.4);
-  transition:transform .5s cubic-bezier(.2,.9,.3,1.1) calc(var(--i) * 70ms), opacity .2s calc(var(--i) * 70ms); }
-.wallet.open .card, .wallet.peek .card { opacity:1; pointer-events:auto;
-  transform:translateY(calc(-120px - var(--lift, 0px))) rotate(calc((var(--i) - 2.5) * 15deg)); }
-.wallet.open .card:hover, .card:focus-visible { --lift:16px; z-index:5; }
-.wallet-front { position:absolute; left:0; right:0; bottom:0; height:170px; border-radius:6px 6px 22px 22px; z-index:6; pointer-events:none;
-  background:linear-gradient(180deg, var(--leather-l), var(--leather)); box-shadow:0 -6px 12px -6px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18); }
-.stitch { position:absolute; inset:9px; border:2px dashed var(--thread); border-radius:4px 4px 15px 15px; opacity:.75; }
-.engrave { position:absolute; left:0; right:0; bottom:26px; display:grid; justify-items:center; gap:2px; color:rgba(40,18,6,.78);
-  text-shadow:0 1px 0 rgba(255,235,205,.35); }
-.engrave-label { font-size:12px; letter-spacing:.5px; }
-.engrave-value { font-size:22px; font-weight:700; letter-spacing:.5px; font-variant-numeric:tabular-nums; }
-.strap { position:absolute; right:48px; bottom:150px; width:34px; height:84px; z-index:7; pointer-events:none;
-  background:linear-gradient(90deg, var(--leather-d), var(--leather)); border-radius:4px 4px 17px 17px; box-shadow:0 3px 6px rgba(0,0,0,.35); }
-.strap i { position:absolute; left:50%; bottom:12px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--thread); box-shadow:inset 0 -2px 0 rgba(0,0,0,.25); }
+.wallet { --leather-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  position:relative; width:min(640px, 100%); padding:22px 28px 30px; border-radius:26px;
+  background:var(--leather-grain), linear-gradient(165deg, var(--leather-l), var(--leather) 48%, var(--leather-d));
+  background-blend-mode:multiply, normal;
+  box-shadow:0 34px 40px -22px rgba(40,22,12,.6), 0 3px 0 var(--leather-d), inset 0 2px 0 rgba(255,235,205,.28), inset 0 -3px 8px rgba(0,0,0,.25); }
+.wallet::before { content:""; position:absolute; inset:9px; border:2px dashed var(--thread); border-radius:19px; opacity:.6; pointer-events:none; }
+.wallet::after { content:""; position:absolute; left:50%; top:96px; bottom:30px; width:2px; margin-left:-1px; pointer-events:none; /* 가운데 접히는 선 */
+  background:linear-gradient(180deg, rgba(0,0,0,.28), rgba(255,235,205,.12) 50%, rgba(0,0,0,.28)); }
 
-/* 카드 앞면 */
-.card .chip { position:absolute; right:16px; top:50px; width:34px; height:26px; border-radius:5px;
-  background:linear-gradient(135deg,#F1D68A,#C99A3B); box-shadow:inset 0 0 0 1px rgba(0,0,0,.2); }
-.card .chip::after { content:""; position:absolute; inset:5px 7px; border:1px solid rgba(0,0,0,.25); border-radius:3px; }
-/* 부채꼴로 겹쳤을 때 왼쪽 띠만 보이므로, 로고와 이름을 왼쪽 가장자리에 세로로 둔다 */
-.card .logo { position:absolute; left:9px; top:9px; width:26px; height:26px; opacity:.95; }
-.card .name { position:absolute; left:12px; top:42px; writing-mode:vertical-rl; font-size:14px; font-weight:700; letter-spacing:1px; white-space:nowrap; }
-.card .sub { position:absolute; left:42px; bottom:12px; font-size:12px; opacity:.85; }
-.card .shine { position:absolute; inset:0; border-radius:12px; background:linear-gradient(120deg, rgba(255,255,255,.22), transparent 45%); pointer-events:none; }
+.plate { position:relative; display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 auto 18px; max-width:380px;
+  padding:9px 20px 10px; border-radius:10px; color:#3A1E0E; background:linear-gradient(180deg,#E9CB8E,#D2A95F);
+  box-shadow:0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.18); }
+.plate-label { font-size:12.5px; opacity:.8; }
+.plate-value { font-size:21px; font-variant-numeric:tabular-nums; letter-spacing:.3px; }
 
-@media (max-width:560px) { .wallet { --w:340px; --h:230px; margin-top:150px; } .card { width:180px; height:114px; margin-left:-90px; } }
-.cards li { display:contents; }
+.slots { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; column-gap:34px; row-gap:14px; position:relative; }
+.slot { --h:138px; position:relative; height:var(--h); border-radius:12px; overflow:clip;
+  background:linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.28)); box-shadow:inset 0 3px 7px rgba(0,0,0,.55), 0 1px 0 rgba(255,235,205,.25); }
+
+.card { position:absolute; left:12px; right:12px; top:14px; height:170px; margin:0; padding:0; border:0; border-radius:12px; text-align:left; color:#fff; overflow:hidden;
+  background:linear-gradient(150deg, color-mix(in srgb, var(--c) 86%, #fff), var(--c) 40%, color-mix(in srgb, var(--c) 58%, #000));
+  box-shadow:0 -2px 8px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.14) inset;
+  transform:translateY(0); transition:transform .28s cubic-bezier(.2,.9,.3,1.2), box-shadow .28s;
+  animation:slide-in .6s cubic-bezier(.2,.9,.3,1.05) both; animation-delay:calc(var(--i) * 70ms + 80ms); }
+.card:hover, .card:focus-visible { transform:translateY(-12px); box-shadow:0 -6px 16px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.2) inset; }
+.card:focus-visible { outline:3px solid var(--thread); outline-offset:-3px; }
+.card:active { transform:translateY(-7px); }
+@keyframes slide-in { from { transform:translateY(90px); } }
+
+.card .logo { position:absolute; left:16px; top:15px; width:30px; height:30px; }
+.card .name { position:absolute; left:56px; top:14px; right:56px; font-size:17px; font-weight:700; line-height:1.2; letter-spacing:-.2px; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+.card .sub { position:absolute; left:56px; top:37px; right:12px; font-size:12.5px; opacity:.88; white-space:nowrap; }
+.card .chip { position:absolute; right:16px; top:15px; width:30px; height:23px; border-radius:5px; background:linear-gradient(135deg,#F1D68A,#C99A3B); box-shadow:inset 0 0 0 1px rgba(0,0,0,.2); }
+.card .chip::after { content:""; position:absolute; inset:5px 6px; border:1px solid rgba(0,0,0,.25); border-radius:3px; }
+.card .shine { position:absolute; inset:0; background:linear-gradient(115deg, rgba(255,255,255,.26), transparent 42%); pointer-events:none; }
+
+/* 주머니 입구: 카드 아래쪽을 덮는 가죽 */
+.lip { position:absolute; left:0; right:0; bottom:0; height:56px; pointer-events:none; border-radius:0 0 12px 12px;
+  background:var(--leather-grain), linear-gradient(180deg, var(--leather-l), var(--leather));
+  background-blend-mode:multiply, normal;
+  box-shadow:0 -5px 9px -2px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,235,205,.3); }
+.lip::after { content:""; position:absolute; inset:9px 8px 6px; border:2px dashed var(--thread); border-radius:5px 5px 9px 9px; opacity:.55; }
+
+@media (max-width:640px) {
+  .stage { align-content:start; padding:16px 12px 24px; }
+  .wallet { padding:16px 14px 20px; border-radius:20px; } .wallet::before { inset:6px; border-radius:15px; }
+  .wallet::after { top:76px; bottom:20px; }
+  .plate { margin-bottom:14px; padding:7px 14px 8px; } .plate-value { font-size:18px; }
+  .slots { column-gap:18px; row-gap:10px; }
+  .slot { --h:122px; } .card { left:8px; right:8px; top:10px; height:150px; }
+  .card .logo { left:10px; top:11px; width:24px; height:24px; } .card .chip { display:none; }
+  .card .name { left:42px; right:8px; top:10px; font-size:14px; } .card .sub { left:42px; top:30px; font-size:11px; white-space:normal; word-break:keep-all; line-height:1.25; }
+  .lip { height:46px; } .lip::after { inset:7px 6px 5px; }
+}
+@media (prefers-reduced-motion:reduce) { .card { animation:none; transition:none; } }
