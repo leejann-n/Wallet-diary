@@ -88,9 +88,9 @@ export function initWallet(ctx) {
     if (busy || openSheetId) return;
     busy = true; openSheetId = c.id; clearTimeout(closeTimer);
     const sheet = document.createElement('section');
-    sheet.className = 'sheet'; sheet.style.setProperty('--card', c.color);
+    sheet.className = 'sheet'; sheet.dataset.card = c.id; sheet.style.setProperty('--card', c.color);
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', c.title);
-    sheet.innerHTML = `<header class="sheet-head"><h2>${c.title}</h2><button type="button" id="sheetClose">닫기</button></header><div class="sheet-body"></div>`;
+    sheet.innerHTML = `<header class="sheet-head"><i class="mini" aria-hidden="true"></i><h2>${c.title}</h2><span class="en" aria-hidden="true">${EN[c.id]}</span><button type="button" id="sheetClose">닫기</button></header><div class="sheet-body"></div>`;
     ctx.params = pendingParams || {}; pendingParams = null;   // 다른 카드에서 넘어온 값(예: 달력에서 열 날짜)
     const body = sheet.querySelector('.sheet-body');
 
