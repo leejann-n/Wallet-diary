@@ -4,36 +4,27 @@
 
 **🔗 데모: https://leejann-n.github.io/Wallet-diary/** — 설치 없이 바로 써 볼 수 있다(샘플 데이터가 채워져 있다). 홈 화면에 앱으로 설치도 된다.
 
-<!-- GIF 자리: 지갑이 열리고 카드가 부채꼴로 펼쳐지는 모습. docs/media/open-wallet.gif 를 넣고 아래 줄의 주석을 푸세요.
-![지갑 열리는 모습](docs/media/open-wallet.gif)
--->
-*(지갑이 열리는 GIF 추가 예정)*
+![지갑이 열리고 카드가 부채꼴로 펼쳐지는 모습](docs/media/open-wallet.gif)
+
+*화면은 모두 가상 샘플 데이터다.*
 
 ## 화면과 기능
 
 지갑을 열면 카드 6장이 부채꼴로 나오고, 카드를 누르면 기능이 펼쳐진다. 모든 그림은 장식이 아니라 실제 데이터를 보여주거나 기능으로 연결된다.
 
-<!-- 스크린샷 자리: docs/screenshots/ 에 이미지를 넣고 각 줄의 주석을 푸세요.
-![닫힌 지갑](docs/screenshots/closed.png)
-![열린 지갑 속](docs/screenshots/open.png)
-![가계부 달력](docs/screenshots/calendar.png)
-![영수증 스캔](docs/screenshots/scan.png)
-![이달의 리포트](docs/screenshots/report.png)
-![무지출 챌린지](docs/screenshots/challenge.png)
-![저축 목표](docs/screenshots/saving.png)
-![구독 탐정](docs/screenshots/subs.png)
-![설정·백업](docs/screenshots/backup.png)
--->
+| 닫힌 지갑 | 열린 지갑 속 |
+|---|---|
+| ![닫힌 지갑](docs/screenshots/closed.png) | ![열린 지갑 속](docs/screenshots/open.png) |
 
 | 기능 | 하는 일 | 스크린샷 |
 |---|---|---|
-| 가계부 달력 | 수입·지출을 달력으로 보고 직접 입력, 고정지출 자동 반영 | *(추가 예정)* |
-| 영수증 스캔 | 사진 → OCR → 일자·사용처·금액 확인(애매한 항목은 대조 체크) → 등록. 읽고 등록하지 않은 영수증은 보관 | *(추가 예정)* |
-| 이달의 리포트 | 카테고리·요일·시간대·기분별 통계와 AI 한 줄 분석(톤 선택) | *(추가 예정)* |
-| 무지출 챌린지 | 안 쓴 날을 도장으로 모으기 | *(추가 예정)* |
-| 저축 목표 | 목표별 달성률, 월 예산에서 남은 돈 자동 적립 | *(추가 예정)* |
-| 구독 탐정 | 반복 결제를 찾아 새는 구독료 점검 | *(추가 예정)* |
-| 설정·백업 | JSON 백업/복원(미리보기 후 덮어쓰기), CSV 내보내기, 저장 용량 확인 | *(추가 예정)* |
+| 가계부 달력 | 수입·지출을 달력으로 보고 직접 입력, 고정지출 자동 반영 | <img src="docs/screenshots/calendar.png" width="360" alt="가계부 달력"> |
+| 영수증 스캔 | 사진 → OCR → 일자·사용처·금액 확인(애매한 항목은 대조 체크) → 등록. 읽고 등록하지 않은 영수증은 보관 | <img src="docs/screenshots/scan.png" width="360" alt="영수증 스캔"> |
+| 이달의 리포트 | 카테고리·요일·시간대·기분별 통계와 AI 한 줄 분석(톤 선택) | <img src="docs/screenshots/report.png" width="360" alt="이달의 리포트"> |
+| 무지출 챌린지 | 안 쓴 날을 도장으로 모으기 | <img src="docs/screenshots/challenge.png" width="360" alt="무지출 챌린지"> |
+| 저축 목표 | 목표별 달성률, 월 예산에서 남은 돈 자동 적립 | <img src="docs/screenshots/saving.png" width="360" alt="저축 목표"> |
+| 구독 탐정 | 반복 결제를 찾아 새는 구독료 점검 | <img src="docs/screenshots/subs.png" width="360" alt="구독 탐정"> |
+| 설정·백업 | JSON 백업/복원(미리보기 후 덮어쓰기), CSV 내보내기, 저장 용량 확인 | <img src="docs/screenshots/backup.png" width="360" alt="설정·백업"> |
 
 - **지갑 속(열었을 때):** 지폐(현금 잔액), 삐져나온 영수증(최근 거래), 사진창(저축 목표), 회원증, 무지출 쿠폰, 동전 지퍼(이번 달 아낀 돈)
 - **책상 소품(눌러서 해당 기능으로 이동):** 커피잔(카페 지출 비율), 탁상 달력(오늘 지출), 동전 더미(오늘 쓸 수 있는 돈), 돼지저금통(저축률), 스마트폰(7일 안 고정지출), 영수증 꽂이(등록 안 한 영수증), 화분(예산 대비 지출), 창문 빛(시간대)
